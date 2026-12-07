@@ -7,15 +7,15 @@ the request itself, or pass it to PHP, and in what form?
 
 ## Why it matters
 
-A request with two `Host` values or two `Content-Length` values is ambiguous, and the ambiguity has been used
-to smuggle requests past a proxy. The `matter/http` component either needs its own rules for these requests, or
-can rely on the server having settled them before PHP runs. The answer decides which.
+A request with two `Host` values or two `Content-Length` values is ambiguous. The `matter/http` component
+either needs its own rules for these requests, or can rely on the server having settled them before PHP runs.
+The answer decides which.
 
 ## Method
 
-Each request below is written to a TCP socket on every server. Every line shown ends with CRLF, and a blank
-line follows the last header. A body, where there is one, follows the blank line. The requests are defined in
-[test.php](test.php), and this section is generated from them.
+`test.php` writes each request below to a TCP socket on every server. Every line shown ends with CRLF, and a
+blank line follows the last header. A body, where there is one, follows the blank line. [test.php](test.php)
+defines the requests, and the list below is generated from it.
 
 The requests with two different lengths carry a body of ten bytes, `AAAAABBBBB`, so the body PHP reads shows
 which length the server used. They are sent in both orders, to tell a server that takes the first line from one
@@ -133,7 +133,7 @@ AAAAA
 
 <!-- results -->
 
-Run on 2026-12-07 20:48 UTC with `php repeated-host-and-length/test.php`. Every report is in [results.json](results.json) in full.
+Run on 2026-12-07 21:06 UTC with `php repeated-host-and-length/test.php`. Every report is in [results.json](results.json) in full.
 
 ### Servers
 
@@ -143,9 +143,9 @@ Run on 2026-12-07 20:48 UTC with `php repeated-host-and-length/test.php`. Every 
 | `apache-fpm-8.6` | Apache with PHP-FPM | `Server version: Apache/2.4.71 (Unix)` | 8.6.0 | `fpm-fcgi` | same entries, same order, in every report |
 | `apache-mod-php-8.5` | Apache with mod_php | `Server version: Apache/2.4.71 (Debian)` | 8.5.13 | `apache2handler` | same entries, same order, in every report |
 | `apache-mod-php-8.6` | Apache with mod_php | `Server version: Apache/2.4.71 (Debian)` | 8.6.0 | `apache2handler` | same entries, same order, in every report |
-| `frankenphp-classic-8.5` | FrankenPHP, classic mode | `FrankenPHP v1.14.1 PHP 8.5.13 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=` | 8.5.13 | `frankenphp` | same entries in every report, not always in the same order |
+| `frankenphp-classic-8.5` | FrankenPHP, classic mode | `FrankenPHP v1.14.1 PHP 8.5.13 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=` | 8.5.13 | `frankenphp` | same entries, same order, in every report |
 | `frankenphp-classic-8.6` | FrankenPHP, classic mode | `FrankenPHP v1.14.1 PHP 8.6.0 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=` | 8.6.0 | `frankenphp` | same entries, same order, in every report |
-| `frankenphp-worker-8.5` | FrankenPHP, worker mode | `FrankenPHP v1.14.1 PHP 8.5.13 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=` | 8.5.13 | `frankenphp` | same entries, same order, in every report |
+| `frankenphp-worker-8.5` | FrankenPHP, worker mode | `FrankenPHP v1.14.1 PHP 8.5.13 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=` | 8.5.13 | `frankenphp` | same entries in every report, not always in the same order |
 | `frankenphp-worker-8.6` | FrankenPHP, worker mode | `FrankenPHP v1.14.1 PHP 8.6.0 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=` | 8.6.0 | `frankenphp` | same entries, same order, in every report |
 | `nginx-fpm-8.5` | nginx with PHP-FPM | `nginx version: nginx/1.31.10` | 8.5.13 | `fpm-fcgi` | same entries, same order, in every report |
 | `nginx-fpm-8.6` | nginx with PHP-FPM | `nginx version: nginx/1.31.10` | 8.6.0 | `fpm-fcgi` | same entries, same order, in every report |
@@ -318,14 +318,14 @@ The second column is the worker script's own count of requests handled, for each
 | `apache-mod-php-8.6` | no worker script | nothing |
 | `frankenphp-classic-8.5` | no worker script | nothing |
 | `frankenphp-classic-8.6` | no worker script | nothing |
-| `frankenphp-worker-8.5` | 10, 11 | nothing |
-| `frankenphp-worker-8.6` | 10, 11 | nothing |
+| `frankenphp-worker-8.5` | 21, 22 | nothing |
+| `frankenphp-worker-8.6` | 21, 22 | nothing |
 | `nginx-fpm-8.5` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `nginx-fpm-8.6` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `php-builtin-8.5` | no worker script | nothing |
 | `php-builtin-8.6` | no worker script | nothing |
-| `roadrunner-8.5` | 10, 11 | nothing |
-| `roadrunner-8.6` | 10, 11 | nothing |
+| `roadrunner-8.5` | 21, 22 | nothing |
+| `roadrunner-8.6` | 21, 22 | nothing |
 
 <!-- /results -->
 

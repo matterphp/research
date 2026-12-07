@@ -13,9 +13,9 @@ value that a server has already joined. The second is whether a header's origina
 
 ## Method
 
-Each request below is written to a TCP socket on every server. Every line shown ends with CRLF, and a blank
-line follows the last header. A body, where there is one, follows the blank line. The requests are defined in
-[test.php](test.php), and this section is generated from them.
+`test.php` writes each request below to a TCP socket on every server. Every line shown ends with CRLF, and a
+blank line follows the last header. A body, where there is one, follows the blank line. [test.php](test.php)
+defines the requests, and the list below is generated from it.
 
 For each request, the results list every place the headers under test surfaced in what PHP was handed, in the
 order the report held them. `apache_request_headers()` is listed only where its entries differ from those of
@@ -151,7 +151,7 @@ Connection: close
 
 <!-- results -->
 
-Run on 2026-12-07 20:48 UTC with `php receiving-headers/test.php`. Every report is in [results.json](results.json) in full.
+Run on 2026-12-07 21:06 UTC with `php receiving-headers/test.php`. Every report is in [results.json](results.json) in full.
 
 ### Servers
 
@@ -226,7 +226,7 @@ Run on 2026-12-07 20:48 UTC with `php receiving-headers/test.php`. Every report 
 | `nginx-fpm-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_UNDER_SCORE']` = `"dash"`<br>`getallheaders()['X-Under-Score']` = `"dash"` |
 | `php-builtin-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_UNDER_SCORE']` = `"underscore"`<br>`getallheaders()['X-Under-Score']` = `"dash"`<br>`getallheaders()['X_Under_Score']` = `"underscore"` |
 | `php-builtin-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_UNDER_SCORE']` = `"underscore"`<br>`getallheaders()['X-Under-Score']` = `"dash"`<br>`getallheaders()['X_Under_Score']` = `"underscore"` |
-| `roadrunner-8.5` | `HTTP/1.1 200 OK` | yes | `payload header['X-Under-Score']` = `["dash"]`<br>`payload header['X_under_score']` = `["underscore"]` |
+| `roadrunner-8.5` | `HTTP/1.1 200 OK` | yes | `payload header['X_under_score']` = `["underscore"]`<br>`payload header['X-Under-Score']` = `["dash"]` |
 | `roadrunner-8.6` | `HTTP/1.1 200 OK` | yes | `payload header['X-Under-Score']` = `["dash"]`<br>`payload header['X_under_score']` = `["underscore"]` |
 
 ### Results for `repeated`
@@ -294,16 +294,16 @@ Run on 2026-12-07 20:48 UTC with `php receiving-headers/test.php`. Every report 
 | `apache-fpm-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-One']` = `"1"` |
 | `apache-mod-php-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
 | `apache-mod-php-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
-| `frankenphp-classic-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
-| `frankenphp-classic-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"` |
-| `frankenphp-worker-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
-| `frankenphp-worker-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"` |
+| `frankenphp-classic-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"` |
+| `frankenphp-classic-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
+| `frankenphp-worker-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"` |
+| `frankenphp-worker-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
 | `nginx-fpm-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-One']` = `"1"` |
 | `nginx-fpm-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-One']` = `"1"` |
 | `php-builtin-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
 | `php-builtin-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
-| `roadrunner-8.5` | `HTTP/1.1 200 OK` | yes | `payload header['X-Order-Four']` = `["4"]`<br>`payload header['X-Order-Five']` = `["5"]`<br>`payload header['X-Order-One']` = `["1"]`<br>`payload header['X-Order-Two']` = `["2"]`<br>`payload header['X-Order-Three']` = `["3"]` |
-| `roadrunner-8.6` | `HTTP/1.1 200 OK` | yes | `payload header['X-Order-Two']` = `["2"]`<br>`payload header['X-Order-Three']` = `["3"]`<br>`payload header['X-Order-Four']` = `["4"]`<br>`payload header['X-Order-Five']` = `["5"]`<br>`payload header['X-Order-One']` = `["1"]` |
+| `roadrunner-8.5` | `HTTP/1.1 200 OK` | yes | `payload header['X-Order-One']` = `["1"]`<br>`payload header['X-Order-Two']` = `["2"]`<br>`payload header['X-Order-Three']` = `["3"]`<br>`payload header['X-Order-Four']` = `["4"]`<br>`payload header['X-Order-Five']` = `["5"]` |
+| `roadrunner-8.6` | `HTTP/1.1 200 OK` | yes | `payload header['X-Order-Five']` = `["5"]`<br>`payload header['X-Order-One']` = `["1"]`<br>`payload header['X-Order-Two']` = `["2"]`<br>`payload header['X-Order-Three']` = `["3"]`<br>`payload header['X-Order-Four']` = `["4"]` |
 
 ### Results for `order-again`
 
@@ -313,10 +313,10 @@ Run on 2026-12-07 20:48 UTC with `php receiving-headers/test.php`. Every report 
 | `apache-fpm-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-One']` = `"1"` |
 | `apache-mod-php-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
 | `apache-mod-php-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
-| `frankenphp-classic-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"` |
-| `frankenphp-classic-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
-| `frankenphp-worker-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
-| `frankenphp-worker-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
+| `frankenphp-classic-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"` |
+| `frankenphp-classic-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"` |
+| `frankenphp-worker-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"` |
+| `frankenphp-worker-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
 | `nginx-fpm-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-One']` = `"1"` |
 | `nginx-fpm-8.6` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`getallheaders()['X-Order-Five']` = `"5"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-One']` = `"1"` |
 | `php-builtin-8.5` | `HTTP/1.1 200 OK` | yes | `$_SERVER['HTTP_X_ORDER_ONE']` = `"1"`<br>`$_SERVER['HTTP_X_ORDER_TWO']` = `"2"`<br>`$_SERVER['HTTP_X_ORDER_THREE']` = `"3"`<br>`$_SERVER['HTTP_X_ORDER_FOUR']` = `"4"`<br>`$_SERVER['HTTP_X_ORDER_FIVE']` = `"5"`<br>`getallheaders()['X-Order-One']` = `"1"`<br>`getallheaders()['X-Order-Two']` = `"2"`<br>`getallheaders()['X-Order-Three']` = `"3"`<br>`getallheaders()['X-Order-Four']` = `"4"`<br>`getallheaders()['X-Order-Five']` = `"5"` |
@@ -355,14 +355,14 @@ The second column is the worker script's own count of requests handled, for each
 | `apache-mod-php-8.6` | no worker script | nothing |
 | `frankenphp-classic-8.5` | no worker script | nothing |
 | `frankenphp-classic-8.6` | no worker script | nothing |
-| `frankenphp-worker-8.5` | 1, 2, 3, 4, 5, 6, 7, 8, 9 | nothing |
-| `frankenphp-worker-8.6` | 1, 2, 3, 4, 5, 6, 7, 8, 9 | nothing |
+| `frankenphp-worker-8.5` | 12, 13, 14, 15, 16, 17, 18, 19, 20 | nothing |
+| `frankenphp-worker-8.6` | 12, 13, 14, 15, 16, 17, 18, 19, 20 | nothing |
 | `nginx-fpm-8.5` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `nginx-fpm-8.6` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `php-builtin-8.5` | no worker script | nothing |
 | `php-builtin-8.6` | no worker script | nothing |
-| `roadrunner-8.5` | 1, 2, 3, 4, 5, 6, 7, 8, 9 | nothing |
-| `roadrunner-8.6` | 1, 2, 3, 4, 5, 6, 7, 8, 9 | nothing |
+| `roadrunner-8.5` | 12, 13, 14, 15, 16, 17, 18, 19, 20 | nothing |
+| `roadrunner-8.6` | 12, 13, 14, 15, 16, 17, 18, 19, 20 | nothing |
 
 <!-- /results -->
 
@@ -401,10 +401,10 @@ superglobals, and as a list holding one empty string on RoadRunner.
 
 **Order.** The built-in server and Apache with mod_php handed PHP the five headers in the order sent, both
 times. Both PHP-FPM setups handed them over in the reverse order, both times. On FrankenPHP and RoadRunner the
-order is not fixed. Among their rows, the same request reached PHP in a different order on its second send,
-and on FrankenPHP `$_SERVER` and `getallheaders()` held the headers in different orders within one report. The
-servers table records the same of `getallheaders()` and `apache_request_headers()` on FrankenPHP, which
-returned the same entries but not always in the same order.
+order is not fixed. In some of their rows the second send of the same request reached PHP in a different
+order. In some FrankenPHP rows `$_SERVER` and `getallheaders()` hold the headers in different orders within one
+report. The servers table shows that `getallheaders()` and `apache_request_headers()` on FrankenPHP returned
+the same entries, but not always in the same order.
 
 **Carried over or added.** The FrankenPHP worker and the RoadRunner worker each handled the case's requests one
 after another, by the worker's own count, and neither reported anything that the request did not contain. On

@@ -43,8 +43,8 @@ tables.
 
 ## HTTP cases
 
-The cases so far are about HTTP. What they share is in `lib/http/`, and is no part of what a case is. A later
-case about something else brings its own method.
+The cases so far are about HTTP. The code they share is in `lib/http/`. It is not part of what a case is, and a
+later case about something else brings its own method.
 
 ```
 compose.yaml       one target service per server and PHP version
@@ -94,8 +94,8 @@ this, pinned in `servers/roadrunner/composer.lock`.
   `$_COOKIE`, `$_FILES`, `getallheaders()` and `apache_request_headers()` where they exist, the body from
   `php://input`, and RoadRunner's payload. All of it goes into `results.json`.
 - The results tables in the README pick out the headers the case names, wherever they surfaced in the report.
-  A last table lists what PHP reported that the request did not contain, which is how a worker carrying state
-  from one request into the next would show. It compares names, not values.
+  A last table lists what PHP reported that the request did not contain. A worker that carried state from one
+  request into the next would show there. The table compares names, not values.
 
 ### Adding a server
 

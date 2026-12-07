@@ -1,5 +1,5 @@
 {
-    "date": "2026-12-07 20:48 UTC",
+    "date": "2026-12-07 21:06 UTC",
     "servers": {
         "apache-fpm-8.5": {
             "description": "Apache with PHP-FPM",
@@ -92,9 +92,9 @@
             "responses": {
                 "apache-fpm-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nX-Powered-By: PHP/8.5.13\r\nConnection: close\r\nTransfer-Encoding: chunked\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nX-Powered-By: PHP/8.5.13\r\nConnection: close\r\nTransfer-Encoding: chunked\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -126,7 +126,7 @@
                             "REQUEST_METHOD": "GET",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "GATEWAY_INTERFACE": "CGI/1.1",
-                            "REMOTE_PORT": "49578",
+                            "REMOTE_PORT": "54692",
                             "SCRIPT_FILENAME": "/app/repeated-host-and-length/probe.php",
                             "SERVER_ADMIN": "you@example.com",
                             "CONTEXT_DOCUMENT_ROOT": "/app",
@@ -145,8 +145,8 @@
                             "proxy-nokeepalive": "1",
                             "FCGI_ROLE": "RESPONDER",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
-                            "REQUEST_TIME_FLOAT": 1796676518.102695,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.924765,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -168,9 +168,9 @@
                 },
                 "apache-fpm-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nX-Powered-By: PHP/8.6.0\r\nConnection: close\r\nTransfer-Encoding: chunked\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nX-Powered-By: PHP/8.6.0\r\nConnection: close\r\nTransfer-Encoding: chunked\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -202,7 +202,7 @@
                             "REQUEST_METHOD": "GET",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "GATEWAY_INTERFACE": "CGI/1.1",
-                            "REMOTE_PORT": "46068",
+                            "REMOTE_PORT": "57336",
                             "SCRIPT_FILENAME": "/app/repeated-host-and-length/probe.php",
                             "SERVER_ADMIN": "you@example.com",
                             "CONTEXT_DOCUMENT_ROOT": "/app",
@@ -221,8 +221,8 @@
                             "proxy-nokeepalive": "1",
                             "FCGI_ROLE": "RESPONDER",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
-                            "REQUEST_TIME_FLOAT": 1796676518.104588,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.926847,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -244,16 +244,16 @@
                 },
                 "apache-mod-php-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nX-Powered-By: PHP/8.5.13\r\nContent-Length: 1313\r\nConnection: close\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nX-Powered-By: PHP/8.5.13\r\nContent-Length: 1313\r\nConnection: close\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
                         "php": {
                             "version": "8.5.13",
                             "sapi": "apache2handler",
-                            "pid": 20
+                            "pid": 18
                         },
                         "worker": null,
                         "_SERVER": {
@@ -273,7 +273,7 @@
                             "CONTEXT_DOCUMENT_ROOT": "/var/www/html",
                             "SERVER_ADMIN": "webmaster@localhost",
                             "SCRIPT_FILENAME": "/var/www/html/repeated-host-and-length/probe.php",
-                            "REMOTE_PORT": "44542",
+                            "REMOTE_PORT": "59792",
                             "GATEWAY_INTERFACE": "CGI/1.1",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "REQUEST_METHOD": "GET",
@@ -281,8 +281,8 @@
                             "REQUEST_URI": "/repeated-host-and-length/probe.php",
                             "SCRIPT_NAME": "/repeated-host-and-length/probe.php",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
-                            "REQUEST_TIME_FLOAT": 1796676518.105723,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.927942,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -304,16 +304,16 @@
                 },
                 "apache-mod-php-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nX-Powered-By: PHP/8.6.0\r\nContent-Length: 1311\r\nConnection: close\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nX-Powered-By: PHP/8.6.0\r\nContent-Length: 1311\r\nConnection: close\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
                         "php": {
                             "version": "8.6.0",
                             "sapi": "apache2handler",
-                            "pid": 20
+                            "pid": 17
                         },
                         "worker": null,
                         "_SERVER": {
@@ -333,7 +333,7 @@
                             "CONTEXT_DOCUMENT_ROOT": "/var/www/html",
                             "SERVER_ADMIN": "webmaster@localhost",
                             "SCRIPT_FILENAME": "/var/www/html/repeated-host-and-length/probe.php",
-                            "REMOTE_PORT": "52580",
+                            "REMOTE_PORT": "56580",
                             "GATEWAY_INTERFACE": "CGI/1.1",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "REQUEST_METHOD": "GET",
@@ -341,8 +341,8 @@
                             "REQUEST_URI": "/repeated-host-and-length/probe.php",
                             "SCRIPT_NAME": "/repeated-host-and-length/probe.php",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
-                            "REQUEST_TIME_FLOAT": 1796676518.106793,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.929126,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -364,9 +364,9 @@
                 },
                 "frankenphp-classic-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.5.13\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.5.13\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -396,7 +396,7 @@
                             "PHP_SHA256": "607602acaf0c3061818e9916ec44a058e8b3d43959a83862b9cd3ec7bf5b785f",
                             "REMOTE_ADDR": "192.168.164.1",
                             "REMOTE_HOST": "192.168.164.1",
-                            "REMOTE_PORT": "38772",
+                            "REMOTE_PORT": "37048",
                             "DOCUMENT_ROOT": "/app",
                             "PATH_INFO": "",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
@@ -418,13 +418,13 @@
                             "HTTPS": "",
                             "AUTH_TYPE": "",
                             "REMOTE_IDENT": "",
-                            "HTTP_CONNECTION": "close",
                             "HTTP_X_BASELINE": "1",
+                            "HTTP_CONNECTION": "close",
                             "CONTENT_TYPE": "",
                             "QUERY_STRING": "",
                             "REQUEST_METHOD": "GET",
-                            "REQUEST_TIME_FLOAT": 1796676518.108185,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.930728,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -432,8 +432,8 @@
                         "_FILES": [],
                         "getallheaders": {
                             "Host": "research.test",
-                            "Connection": "close",
-                            "X-Baseline": "1"
+                            "X-Baseline": "1",
+                            "Connection": "close"
                         },
                         "apache_request_headers": {
                             "Host": "research.test",
@@ -446,9 +446,9 @@
                 },
                 "frankenphp-classic-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.6.0\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.6.0\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -478,7 +478,7 @@
                             "PHP_SHA256": "5f84beaa3d763aee1e4feed99bf54ec692c383b322e25626807b589238c3a087",
                             "REMOTE_ADDR": "192.168.164.1",
                             "REMOTE_HOST": "192.168.164.1",
-                            "REMOTE_PORT": "35976",
+                            "REMOTE_PORT": "37692",
                             "DOCUMENT_ROOT": "/app",
                             "PATH_INFO": "",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
@@ -505,8 +505,8 @@
                             "CONTENT_TYPE": "",
                             "QUERY_STRING": "",
                             "REQUEST_METHOD": "GET",
-                            "REQUEST_TIME_FLOAT": 1796676518.109455,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.932061,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -528,9 +528,9 @@
                 },
                 "frankenphp-worker-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.5.13\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.5.13\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -540,7 +540,7 @@
                             "pid": 1
                         },
                         "worker": {
-                            "request": 10
+                            "request": 21
                         },
                         "_SERVER": {
                             "HOSTNAME": "ba4f4ccc6591",
@@ -562,7 +562,7 @@
                             "PHP_SHA256": "607602acaf0c3061818e9916ec44a058e8b3d43959a83862b9cd3ec7bf5b785f",
                             "REMOTE_ADDR": "192.168.164.1",
                             "REMOTE_HOST": "192.168.164.1",
-                            "REMOTE_PORT": "44032",
+                            "REMOTE_PORT": "50364",
                             "DOCUMENT_ROOT": "/app/servers/frankenphp-worker",
                             "PATH_INFO": "",
                             "PHP_SELF": "/worker.php",
@@ -584,13 +584,13 @@
                             "HTTPS": "",
                             "AUTH_TYPE": "",
                             "REMOTE_IDENT": "",
-                            "HTTP_X_BASELINE": "1",
                             "HTTP_CONNECTION": "close",
+                            "HTTP_X_BASELINE": "1",
                             "CONTENT_TYPE": "",
                             "QUERY_STRING": "",
                             "REQUEST_METHOD": "GET",
-                            "REQUEST_TIME_FLOAT": 1796676518.110374,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.933278,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -612,9 +612,9 @@
                 },
                 "frankenphp-worker-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.6.0\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.6.0\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -624,7 +624,7 @@
                             "pid": 1
                         },
                         "worker": {
-                            "request": 10
+                            "request": 21
                         },
                         "_SERVER": {
                             "HOSTNAME": "8de259072d71",
@@ -646,7 +646,7 @@
                             "PHP_SHA256": "5f84beaa3d763aee1e4feed99bf54ec692c383b322e25626807b589238c3a087",
                             "REMOTE_ADDR": "192.168.164.1",
                             "REMOTE_HOST": "192.168.164.1",
-                            "REMOTE_PORT": "40562",
+                            "REMOTE_PORT": "58344",
                             "DOCUMENT_ROOT": "/app/servers/frankenphp-worker",
                             "PATH_INFO": "",
                             "PHP_SELF": "/worker.php",
@@ -673,8 +673,8 @@
                             "CONTENT_TYPE": "",
                             "QUERY_STRING": "",
                             "REQUEST_METHOD": "GET",
-                            "REQUEST_TIME_FLOAT": 1796676518.111285,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.93417,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -696,9 +696,9 @@
                 },
                 "nginx-fpm-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13",
+                    "head": "HTTP/1.1 200 OK\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -732,7 +732,7 @@
                             "SERVER_NAME": "",
                             "SERVER_PORT": "80",
                             "SERVER_ADDR": "192.168.164.14",
-                            "REMOTE_PORT": "49010",
+                            "REMOTE_PORT": "37072",
                             "REMOTE_ADDR": "192.168.164.1",
                             "SERVER_SOFTWARE": "nginx/1.31.10",
                             "GATEWAY_INTERFACE": "CGI/1.1",
@@ -748,8 +748,8 @@
                             "QUERY_STRING": "",
                             "FCGI_ROLE": "RESPONDER",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
-                            "REQUEST_TIME_FLOAT": 1796676518.112263,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.935206,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -775,9 +775,9 @@
                 },
                 "nginx-fpm-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0",
+                    "head": "HTTP/1.1 200 OK\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -811,7 +811,7 @@
                             "SERVER_NAME": "",
                             "SERVER_PORT": "80",
                             "SERVER_ADDR": "192.168.164.4",
-                            "REMOTE_PORT": "46082",
+                            "REMOTE_PORT": "58184",
                             "REMOTE_ADDR": "192.168.164.1",
                             "SERVER_SOFTWARE": "nginx/1.31.10",
                             "GATEWAY_INTERFACE": "CGI/1.1",
@@ -827,8 +827,8 @@
                             "QUERY_STRING": "",
                             "FCGI_ROLE": "RESPONDER",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
-                            "REQUEST_TIME_FLOAT": 1796676518.113439,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.936657,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -854,9 +854,9 @@
                 },
                 "php-builtin-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nHost: research.test\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nHost: research.test\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -869,7 +869,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "35408",
+                            "REMOTE_PORT": "34776",
                             "SERVER_SOFTWARE": "PHP/8.5.13 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -882,8 +882,8 @@
                             "HTTP_HOST": "research.test",
                             "HTTP_X_BASELINE": "1",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.114645,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.937986,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -905,9 +905,9 @@
                 },
                 "php-builtin-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -920,7 +920,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "45418",
+                            "REMOTE_PORT": "36000",
                             "SERVER_SOFTWARE": "PHP/8.6.0 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -933,8 +933,8 @@
                             "HTTP_HOST": "research.test",
                             "HTTP_X_BASELINE": "1",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.115563,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.938763,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -956,9 +956,9 @@
                 },
                 "roadrunner-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -968,7 +968,7 @@
                             "pid": 15
                         },
                         "worker": {
-                            "request": 10
+                            "request": 21
                         },
                         "_SERVER": {
                             "HOSTNAME": "665dd409ba43",
@@ -1008,18 +1008,18 @@
                         "apache_request_headers": null,
                         "input": null,
                         "roadrunner": {
-                            "context_base64": "Cg0xOTIuMTY4LjE2NC4xEghIVFRQLzEuMRoDR0VUIjdodHRwOi8vcmVzZWFyY2gudGVzdC9yZXBlYXRlZC1ob3N0LWFuZC1sZW5ndGgvcHJvYmUucGhwKhUKCkNvbm5lY3Rpb24SBwoFY2xvc2UqEQoKWC1CYXNlbGluZRIDCgEx",
+                            "context_base64": "Cg0xOTIuMTY4LjE2NC4xEghIVFRQLzEuMRoDR0VUIjdodHRwOi8vcmVzZWFyY2gudGVzdC9yZXBlYXRlZC1ob3N0LWFuZC1sZW5ndGgvcHJvYmUucGhwKhEKClgtQmFzZWxpbmUSAwoBMSoVCgpDb25uZWN0aW9uEgcKBWNsb3Nl",
                             "context": {
                                 "remote_addr": "192.168.164.1",
                                 "protocol": "HTTP/1.1",
                                 "method": "GET",
                                 "uri": "http://research.test/repeated-host-and-length/probe.php",
                                 "header": {
-                                    "Connection": [
-                                        "close"
-                                    ],
                                     "X-Baseline": [
                                         "1"
+                                    ],
+                                    "Connection": [
+                                        "close"
                                     ]
                                 },
                                 "cookies": [],
@@ -1034,9 +1034,9 @@
                 },
                 "roadrunner-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -1046,7 +1046,7 @@
                             "pid": 16
                         },
                         "worker": {
-                            "request": 10
+                            "request": 21
                         },
                         "_SERVER": {
                             "HOSTNAME": "cc38e9cb3e43",
@@ -1086,18 +1086,18 @@
                         "apache_request_headers": null,
                         "input": null,
                         "roadrunner": {
-                            "context_base64": "Cg0xOTIuMTY4LjE2NC4xEghIVFRQLzEuMRoDR0VUIjdodHRwOi8vcmVzZWFyY2gudGVzdC9yZXBlYXRlZC1ob3N0LWFuZC1sZW5ndGgvcHJvYmUucGhwKhEKClgtQmFzZWxpbmUSAwoBMSoVCgpDb25uZWN0aW9uEgcKBWNsb3Nl",
+                            "context_base64": "Cg0xOTIuMTY4LjE2NC4xEghIVFRQLzEuMRoDR0VUIjdodHRwOi8vcmVzZWFyY2gudGVzdC9yZXBlYXRlZC1ob3N0LWFuZC1sZW5ndGgvcHJvYmUucGhwKhUKCkNvbm5lY3Rpb24SBwoFY2xvc2UqEQoKWC1CYXNlbGluZRIDCgEx",
                             "context": {
                                 "remote_addr": "192.168.164.1",
                                 "protocol": "HTTP/1.1",
                                 "method": "GET",
                                 "uri": "http://research.test/repeated-host-and-length/probe.php",
                                 "header": {
-                                    "X-Baseline": [
-                                        "1"
-                                    ],
                                     "Connection": [
                                         "close"
+                                    ],
+                                    "X-Baseline": [
+                                        "1"
                                     ]
                                 },
                                 "cookies": [],
@@ -1117,89 +1117,89 @@
             "responses": {
                 "apache-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "php-builtin-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nHost: research.test, research.test\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nHost: research.test, research.test\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -1212,7 +1212,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "35420",
+                            "REMOTE_PORT": "34792",
                             "SERVER_SOFTWARE": "PHP/8.5.13 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -1224,8 +1224,8 @@
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
                             "HTTP_HOST": "research.test, research.test",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.124871,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.948248,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -1245,9 +1245,9 @@
                 },
                 "php-builtin-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -1260,7 +1260,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "45430",
+                            "REMOTE_PORT": "36004",
                             "SERVER_SOFTWARE": "PHP/8.6.0 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -1272,8 +1272,8 @@
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
                             "HTTP_HOST": "research.test, research.test",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.12547,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.948845,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -1293,17 +1293,17 @@
                 },
                 "roadrunner-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "roadrunner-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 }
@@ -1314,89 +1314,89 @@
             "responses": {
                 "apache-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "php-builtin-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nHost: one.test, two.test\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nHost: one.test, two.test\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -1409,7 +1409,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "35426",
+                            "REMOTE_PORT": "34798",
                             "SERVER_SOFTWARE": "PHP/8.5.13 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -1421,8 +1421,8 @@
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
                             "HTTP_HOST": "one.test, two.test",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.13221,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.956138,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -1442,9 +1442,9 @@
                 },
                 "php-builtin-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -1457,7 +1457,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "45442",
+                            "REMOTE_PORT": "36014",
                             "SERVER_SOFTWARE": "PHP/8.6.0 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -1469,8 +1469,8 @@
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
                             "HTTP_HOST": "one.test, two.test",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.132742,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.956695,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -1490,17 +1490,17 @@
                 },
                 "roadrunner-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "roadrunner-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 }
@@ -1511,89 +1511,89 @@
             "responses": {
                 "apache-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request: missing required Host header",
                     "status": "HTTP/1.1 400 Bad Request: missing required Host header",
                     "head": "HTTP/1.1 400 Bad Request: missing required Host header\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request: missing required Host header",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request: missing required Host header",
                     "status": "HTTP/1.1 400 Bad Request: missing required Host header",
                     "head": "HTTP/1.1 400 Bad Request: missing required Host header\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request: missing required Host header",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request: missing required Host header",
                     "status": "HTTP/1.1 400 Bad Request: missing required Host header",
                     "head": "HTTP/1.1 400 Bad Request: missing required Host header\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request: missing required Host header",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request: missing required Host header",
                     "status": "HTTP/1.1 400 Bad Request: missing required Host header",
                     "head": "HTTP/1.1 400 Bad Request: missing required Host header\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request: missing required Host header",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "php-builtin-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -1606,7 +1606,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "35440",
+                            "REMOTE_PORT": "34812",
                             "SERVER_SOFTWARE": "PHP/8.5.13 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -1617,8 +1617,8 @@
                             "SCRIPT_FILENAME": "/app/repeated-host-and-length/probe.php",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.138725,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.963182,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -1636,9 +1636,9 @@
                 },
                 "php-builtin-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -1651,7 +1651,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "45458",
+                            "REMOTE_PORT": "36030",
                             "SERVER_SOFTWARE": "PHP/8.6.0 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -1662,8 +1662,8 @@
                             "SCRIPT_FILENAME": "/app/repeated-host-and-length/probe.php",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.139198,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.963668,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -1681,17 +1681,17 @@
                 },
                 "roadrunner-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request: missing required Host header",
                     "status": "HTTP/1.1 400 Bad Request: missing required Host header",
                     "head": "HTTP/1.1 400 Bad Request: missing required Host header\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request: missing required Host header",
                     "rest": "",
                     "report": null
                 },
                 "roadrunner-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request: missing required Host header",
                     "status": "HTTP/1.1 400 Bad Request: missing required Host header",
                     "head": "HTTP/1.1 400 Bad Request: missing required Host header\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request: missing required Host header",
                     "rest": "",
                     "report": null
                 }
@@ -1702,41 +1702,41 @@
             "responses": {
                 "apache-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.5.13\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.5.13\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -1766,7 +1766,7 @@
                             "PHP_SHA256": "607602acaf0c3061818e9916ec44a058e8b3d43959a83862b9cd3ec7bf5b785f",
                             "REMOTE_ADDR": "192.168.164.1",
                             "REMOTE_HOST": "192.168.164.1",
-                            "REMOTE_PORT": "38816",
+                            "REMOTE_PORT": "37078",
                             "DOCUMENT_ROOT": "/app",
                             "PATH_INFO": "",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
@@ -1793,8 +1793,8 @@
                             "CONTENT_TYPE": "",
                             "QUERY_STRING": "",
                             "REQUEST_METHOD": "POST",
-                            "REQUEST_TIME_FLOAT": 1796676518.142854,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.967888,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -1816,9 +1816,9 @@
                 },
                 "frankenphp-classic-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.6.0\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.6.0\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -1848,7 +1848,7 @@
                             "PHP_SHA256": "5f84beaa3d763aee1e4feed99bf54ec692c383b322e25626807b589238c3a087",
                             "REMOTE_ADDR": "192.168.164.1",
                             "REMOTE_HOST": "192.168.164.1",
-                            "REMOTE_PORT": "36010",
+                            "REMOTE_PORT": "37718",
                             "DOCUMENT_ROOT": "/app",
                             "PATH_INFO": "",
                             "PHP_SELF": "/repeated-host-and-length/probe.php",
@@ -1875,8 +1875,8 @@
                             "CONTENT_TYPE": "",
                             "QUERY_STRING": "",
                             "REQUEST_METHOD": "POST",
-                            "REQUEST_TIME_FLOAT": 1796676518.144035,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.968828,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -1898,9 +1898,9 @@
                 },
                 "frankenphp-worker-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.5.13\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.5.13\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -1910,7 +1910,7 @@
                             "pid": 1
                         },
                         "worker": {
-                            "request": 11
+                            "request": 22
                         },
                         "_SERVER": {
                             "HOSTNAME": "ba4f4ccc6591",
@@ -1932,7 +1932,7 @@
                             "PHP_SHA256": "607602acaf0c3061818e9916ec44a058e8b3d43959a83862b9cd3ec7bf5b785f",
                             "REMOTE_ADDR": "192.168.164.1",
                             "REMOTE_HOST": "192.168.164.1",
-                            "REMOTE_PORT": "44080",
+                            "REMOTE_PORT": "50386",
                             "DOCUMENT_ROOT": "/app/servers/frankenphp-worker",
                             "PATH_INFO": "",
                             "PHP_SELF": "/worker.php",
@@ -1954,13 +1954,13 @@
                             "HTTPS": "",
                             "AUTH_TYPE": "",
                             "REMOTE_IDENT": "",
-                            "HTTP_CONTENT_LENGTH": "5",
                             "HTTP_CONNECTION": "close",
+                            "HTTP_CONTENT_LENGTH": "5",
                             "CONTENT_TYPE": "",
                             "QUERY_STRING": "",
                             "REQUEST_METHOD": "POST",
-                            "REQUEST_TIME_FLOAT": 1796676518.144921,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.969597,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -1973,8 +1973,8 @@
                         },
                         "apache_request_headers": {
                             "Host": "research.test",
-                            "Content-Length": "5",
-                            "Connection": "close"
+                            "Connection": "close",
+                            "Content-Length": "5"
                         },
                         "input": "AAAAA",
                         "roadrunner": null
@@ -1982,9 +1982,9 @@
                 },
                 "frankenphp-worker-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.6.0\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nServer: FrankenPHP Caddy\r\nX-Powered-By: PHP/8.6.0\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -1994,7 +1994,7 @@
                             "pid": 1
                         },
                         "worker": {
-                            "request": 11
+                            "request": 22
                         },
                         "_SERVER": {
                             "HOSTNAME": "8de259072d71",
@@ -2016,7 +2016,7 @@
                             "PHP_SHA256": "5f84beaa3d763aee1e4feed99bf54ec692c383b322e25626807b589238c3a087",
                             "REMOTE_ADDR": "192.168.164.1",
                             "REMOTE_HOST": "192.168.164.1",
-                            "REMOTE_PORT": "40604",
+                            "REMOTE_PORT": "58380",
                             "DOCUMENT_ROOT": "/app/servers/frankenphp-worker",
                             "PATH_INFO": "",
                             "PHP_SELF": "/worker.php",
@@ -2043,8 +2043,8 @@
                             "CONTENT_TYPE": "",
                             "QUERY_STRING": "",
                             "REQUEST_METHOD": "POST",
-                            "REQUEST_TIME_FLOAT": 1796676518.145649,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.970249,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -2066,25 +2066,25 @@
                 },
                 "nginx-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "php-builtin-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nHost: research.test\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nHost: research.test\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -2097,7 +2097,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "35454",
+                            "REMOTE_PORT": "34826",
                             "SERVER_SOFTWARE": "PHP/8.5.13 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -2111,8 +2111,8 @@
                             "CONTENT_LENGTH": "5, 5",
                             "HTTP_CONTENT_LENGTH": "5, 5",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.147231,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.971664,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -2134,9 +2134,9 @@
                 },
                 "php-builtin-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -2149,7 +2149,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "45468",
+                            "REMOTE_PORT": "36038",
                             "SERVER_SOFTWARE": "PHP/8.6.0 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -2163,8 +2163,8 @@
                             "CONTENT_LENGTH": "5, 5",
                             "HTTP_CONTENT_LENGTH": "5, 5",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.147812,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.97228,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -2186,9 +2186,9 @@
                 },
                 "roadrunner-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -2198,7 +2198,7 @@
                             "pid": 15
                         },
                         "worker": {
-                            "request": 11
+                            "request": 22
                         },
                         "_SERVER": {
                             "HOSTNAME": "665dd409ba43",
@@ -2264,9 +2264,9 @@
                 },
                 "roadrunner-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "head": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -2276,7 +2276,7 @@
                             "pid": 16
                         },
                         "worker": {
-                            "request": 11
+                            "request": 22
                         },
                         "_SERVER": {
                             "HOSTNAME": "cc38e9cb3e43",
@@ -2347,89 +2347,89 @@
             "responses": {
                 "apache-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "php-builtin-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nHost: research.test\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nHost: research.test\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -2442,7 +2442,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "35468",
+                            "REMOTE_PORT": "34828",
                             "SERVER_SOFTWARE": "PHP/8.5.13 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -2456,8 +2456,8 @@
                             "CONTENT_LENGTH": "5, 10",
                             "HTTP_CONTENT_LENGTH": "5, 10",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.155349,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.98085,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -2479,9 +2479,9 @@
                 },
                 "php-builtin-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -2494,7 +2494,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "45478",
+                            "REMOTE_PORT": "36052",
                             "SERVER_SOFTWARE": "PHP/8.6.0 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -2508,8 +2508,8 @@
                             "CONTENT_LENGTH": "5, 10",
                             "HTTP_CONTENT_LENGTH": "5, 10",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.155931,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.981407,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -2531,17 +2531,17 @@
                 },
                 "roadrunner-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "roadrunner-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 }
@@ -2552,89 +2552,89 @@
             "responses": {
                 "apache-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "php-builtin-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nHost: research.test\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nHost: research.test\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.5.13\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -2647,7 +2647,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "35470",
+                            "REMOTE_PORT": "34840",
                             "SERVER_SOFTWARE": "PHP/8.5.13 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -2661,8 +2661,8 @@
                             "CONTENT_LENGTH": "10, 5",
                             "HTTP_CONTENT_LENGTH": "10, 5",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.161666,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.987948,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -2684,9 +2684,9 @@
                 },
                 "php-builtin-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": "HTTP/1.1 200 OK",
-                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "head": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.6.0\r\nContent-Type: application/json",
+                    "body": "",
                     "rest": "",
                     "report": {
                         "probe": "matter-research",
@@ -2699,7 +2699,7 @@
                         "_SERVER": {
                             "DOCUMENT_ROOT": "/app",
                             "REMOTE_ADDR": "192.168.164.1",
-                            "REMOTE_PORT": "45484",
+                            "REMOTE_PORT": "36062",
                             "SERVER_SOFTWARE": "PHP/8.6.0 (Development Server)",
                             "SERVER_PROTOCOL": "HTTP/1.1",
                             "SERVER_NAME": "0.0.0.0",
@@ -2713,8 +2713,8 @@
                             "CONTENT_LENGTH": "10, 5",
                             "HTTP_CONTENT_LENGTH": "10, 5",
                             "HTTP_CONNECTION": "close",
-                            "REQUEST_TIME_FLOAT": 1796676518.162207,
-                            "REQUEST_TIME": 1796676518
+                            "REQUEST_TIME_FLOAT": 1796677611.988485,
+                            "REQUEST_TIME": 1796677611
                         },
                         "_GET": [],
                         "_POST": [],
@@ -2736,17 +2736,17 @@
                 },
                 "roadrunner-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "roadrunner-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 }
@@ -2757,113 +2757,113 @@
             "responses": {
                 "apache-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Unix)\r\nContent-Length: 266\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.5": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 346\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.13 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "apache-mod-php-8.6": {
                     "ended": "closed",
-                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "head": "HTTP/1.1 400 Bad Request\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nServer: Apache/2.4.71 (Debian)\r\nContent-Length: 345\r\nConnection: close\r\nContent-Type: text/html; charset=iso-8859-1",
+                    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>400 Bad Request</title>\n</head><body>\n<h1>Bad Request</h1>\n<p>Your browser sent a request that this server could not understand.<br />\n</p>\n<hr>\n<address>Apache/2.4.71 (Debian) Server at 192.168.164.7 Port 80</address>\n</body></html>\n",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-classic-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "frankenphp-worker-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.5": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "nginx-fpm-8.6": {
                     "ended": "closed",
-                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "status": "HTTP/1.1 400 Bad Request",
-                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 20:48:38 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "head": "HTTP/1.1 400 Bad Request\r\nServer: nginx/1.31.10\r\nDate: Mon, 07 Dec 2026 21:06:51 GMT\r\nContent-Type: text/html\r\nContent-Length: 158\r\nConnection: close",
+                    "body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.31.10</center>\r\n</body>\r\n</html>\r\n",
                     "rest": "",
                     "report": null
                 },
                 "php-builtin-8.5": {
                     "ended": "closed",
-                    "body": "",
                     "status": null,
                     "head": "",
+                    "body": "",
                     "rest": "",
                     "report": null
                 },
                 "php-builtin-8.6": {
                     "ended": "closed",
-                    "body": "",
                     "status": null,
                     "head": "",
+                    "body": "",
                     "rest": "",
                     "report": null
                 },
                 "roadrunner-8.5": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 },
                 "roadrunner-8.6": {
                     "ended": "closed",
-                    "body": "400 Bad Request",
                     "status": "HTTP/1.1 400 Bad Request",
                     "head": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close",
+                    "body": "400 Bad Request",
                     "rest": "",
                     "report": null
                 }
