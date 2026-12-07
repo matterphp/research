@@ -1,0 +1,13 @@
+version: "3"
+
+server:
+  command: "php /app/servers/roadrunner/worker.php"
+
+http:
+  address: 0.0.0.0:80
+  pool:
+    # One worker, so consecutive requests reach the same PHP process.
+    num_workers: 1
+
+logs:
+  level: error

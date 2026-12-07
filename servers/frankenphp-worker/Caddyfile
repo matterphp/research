@@ -1,0 +1,12 @@
+{
+	frankenphp {
+		# One worker thread, so consecutive requests reach the same PHP thread.
+		worker /app/servers/frankenphp-worker/worker.php 1
+	}
+}
+
+:80 {
+	root /app/servers/frankenphp-worker
+	rewrite * /worker.php
+	php
+}

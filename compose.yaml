@@ -1,0 +1,113 @@
+# One target service per server and PHP version. A target carries two labels:
+#
+#   research.http.server   a description of the server, which marks the service as an HTTP target
+#   research.http.version  a command that prints the server's version, run inside the container
+#
+# Every target listens for cleartext HTTP on container port 80. Docker assigns the host port, and
+# the harness reads it from the running container. The repository is mounted read-only in every
+# container, so a case's probe is reachable at /<case>/probe.php on every server.
+#
+# A PHP-FPM container shares the network namespace of its web server, so the web server reaches
+# it at 127.0.0.1:9000 whatever the PHP version.
+
+services:
+  php-builtin-8.5: &php-builtin
+    image: php:8.5.13-cli-trixie
+    command: ["php", "-S", "0.0.0.0:80", "-t", "/app"]
+    volumes: [".:/app:ro"]
+    ports: ["127.0.0.1::80"]
+    labels:
+      research.http.server: "PHP built-in server"
+      research.http.version: "php -r 'echo \"PHP \", PHP_VERSION;'"
+  php-builtin-8.6:
+    <<: *php-builtin
+    image: php:8.6.0-cli-trixie
+
+  nginx-fpm-8.5: &nginx-fpm
+    image: nginx:1.31.10-trixie
+    volumes:
+      - .:/app:ro
+      - ./servers/nginx-fpm/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: ["127.0.0.1::80"]
+    labels:
+      research.http.server: "nginx with PHP-FPM"
+      research.http.version: "nginx -v"
+  nginx-fpm-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:nginx-fpm-8.5"
+    volumes: [".:/app:ro"]
+  nginx-fpm-8.6: *nginx-fpm
+  nginx-fpm-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:nginx-fpm-8.6"
+    volumes: [".:/app:ro"]
+
+  apache-mod-php-8.5: &apache-mod-php
+    image: php:8.5.13-apache-trixie
+    volumes: [".:/var/www/html:ro"]
+    ports: ["127.0.0.1::80"]
+    labels:
+      research.http.server: "Apache with mod_php"
+      research.http.version: "apache2 -v"
+  apache-mod-php-8.6:
+    <<: *apache-mod-php
+    image: php:8.6.0-apache-trixie
+
+  apache-fpm-8.5: &apache-fpm
+    image: httpd:2.4.71-trixie
+    command: ["httpd-foreground", "-c", "Include /app/servers/apache-fpm/research.conf"]
+    volumes: [".:/app:ro"]
+    ports: ["127.0.0.1::80"]
+    labels:
+      research.http.server: "Apache with PHP-FPM"
+      research.http.version: "httpd -v"
+  apache-fpm-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:apache-fpm-8.5"
+    volumes: [".:/app:ro"]
+  apache-fpm-8.6: *apache-fpm
+  apache-fpm-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:apache-fpm-8.6"
+    volumes: [".:/app:ro"]
+
+  frankenphp-classic-8.5: &frankenphp-classic
+    image: dunglas/frankenphp:1.14.1-php8.5.13-trixie
+    command: ["frankenphp", "run", "--config", "/app/servers/frankenphp-classic/Caddyfile"]
+    volumes: [".:/app:ro"]
+    ports: ["127.0.0.1::80"]
+    labels:
+      research.http.server: "FrankenPHP, classic mode"
+      research.http.version: "frankenphp version"
+  frankenphp-classic-8.6:
+    <<: *frankenphp-classic
+    image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
+
+  frankenphp-worker-8.5: &frankenphp-worker
+    image: dunglas/frankenphp:1.14.1-php8.5.13-trixie
+    command: ["frankenphp", "run", "--config", "/app/servers/frankenphp-worker/Caddyfile"]
+    volumes: [".:/app:ro"]
+    ports: ["127.0.0.1::80"]
+    labels:
+      research.http.server: "FrankenPHP, worker mode"
+      research.http.version: "frankenphp version"
+  frankenphp-worker-8.6:
+    <<: *frankenphp-worker
+    image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
+
+  roadrunner-8.5: &roadrunner
+    build:
+      context: servers/roadrunner
+      args:
+        PHP_IMAGE: php:8.5.13-cli-trixie
+    volumes: [".:/app:ro"]
+    ports: ["127.0.0.1::80"]
+    labels:
+      research.http.server: "RoadRunner"
+      research.http.version: "rr --version"
+  roadrunner-8.6:
+    <<: *roadrunner
+    build:
+      context: servers/roadrunner
+      args:
+        PHP_IMAGE: php:8.6.0-cli-trixie

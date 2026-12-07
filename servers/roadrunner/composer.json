@@ -1,0 +1,8 @@
+{
+    "name": "matterphp/research-roadrunner-worker",
+    "description": "What a PHP process needs to receive a request from RoadRunner: the worker package, and the message definitions for the request and the response.",
+    "require": {
+        "roadrunner-php/roadrunner-api-dto": "2.4.0",
+        "spiral/roadrunner-worker": "3.8.2"
+    }
+}
