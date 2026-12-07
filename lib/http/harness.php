@@ -6,7 +6,7 @@ namespace Matter\Research\Http;
 
 use RuntimeException;
 
-const TIMEOUT = 5.0;
+const TIMEOUT = 5;
 
 const BASELINE = [
     'about' => 'A well-formed request, sent first. The PHP version and SAPI in the servers table are read from its report.',
@@ -70,15 +70,14 @@ function run(string $caseDir, array $requests): void
     $readme   = fill($readme, 'requests', method($requests));
     $readme   = fill($readme, 'results', $markdown);
 
+    $record = ['date' => $date, 'servers' => $targets, 'requests' => []];
+
+    foreach ($requests as $name => $request) {
+        $record['requests'][$name] = ['request' => raw($request), 'responses' => $results[$name]];
+    }
+
     file_put_contents($caseDir . '/README.md', $readme);
-    file_put_contents($caseDir . '/results.json', json_encode([
-        'date'     => $date,
-        'servers'  => $targets,
-        'requests' => array_map(
-            static fn (string $name): array => ['request' => raw($requests[$name]), 'responses' => $results[$name]],
-            array_combine(array_keys($requests), array_keys($requests)),
-        ),
-    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) . "\n");
+    file_put_contents($caseDir . '/results.json', json_encode($record, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) . "\n");
 
     echo $markdown, "\n";
 }
@@ -118,7 +117,7 @@ function targets(): array
         $port    = $container['NetworkSettings']['Ports']['80/tcp'][0]['HostPort'] ?? null;
 
         if ($port === null) {
-            throw new RuntimeException("Service {$service} is not running, or publishes no port 80.");
+            throw new RuntimeException("Service {$service} publishes no port 80.");
         }
 
         $targets[$service] = [
@@ -146,6 +145,11 @@ function docker(string $root, string ...$arguments): array
 {
     $command = 'docker ' . implode(' ', array_map(escapeshellarg(...), $arguments));
     $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $root);
+
+    if ($process === false) {
+        throw new RuntimeException("Could not start: {$command}");
+    }
+
     $output  = stream_get_contents($pipes[1]);
     $errors  = stream_get_contents($pipes[2]);
 
@@ -183,7 +187,7 @@ function send(string $service, int $port, string $raw): array
         usleep(250_000);
     }
 
-    stream_set_timeout($socket, (int) TIMEOUT);
+    stream_set_timeout($socket, TIMEOUT);
     @fwrite($socket, $raw);
 
     $response = '';
@@ -201,12 +205,15 @@ function send(string $service, int $port, string $raw): array
 
     fclose($socket);
 
-    $parsed = parse($response);
-    $report = json_decode($parsed['body'], true);
-    $ran    = is_array($report) && ($report['probe'] ?? null) === 'matter-research';
+    $result = ['ended' => $ended] + parse($response) + ['report' => null];
+    $report = json_decode($result['body'], true);
 
-    // A body that is a probe report is kept once, decoded.
-    return ['ended' => $ended] + ['body' => $ran ? '' : $parsed['body']] + $parsed + ['report' => $ran ? $report : null];
+    if (is_array($report) && ($report['probe'] ?? null) === 'matter-research') {
+        // A body that is a probe report is kept once, decoded.
+        $result = array_replace($result, ['body' => '', 'report' => $report]);
+    }
+
+    return $result;
 }
 
 /**
@@ -406,9 +413,9 @@ function method(array $requests): string
 }
 
 /**
- * @param array<string, array{description: string, image: string, version: string, port: int}> $targets
- * @param array<string, array<string, mixed>>                                                  $requests
- * @param array<string, array<string, array<string, mixed>>>                                   $results
+ * @param array<string, array{description: string, image: string, version: string, port: int}>                                                                         $targets
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, payload?: list<string>}>                  $requests
+ * @param array<string, array<string, array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>}>>                $results
  */
 function results(string $case, string $date, array $targets, array $requests, array $results): string
 {
@@ -515,7 +522,7 @@ function outcome(array $result): string
     if ($result['status'] === null) {
         return match (true) {
             $result['body'] !== ''         => 'not HTTP: ' . code(substr($result['body'], 0, 60)),
-            $result['ended'] === 'timeout' => 'no response in ' . (int) TIMEOUT . ' s',
+            $result['ended'] === 'timeout' => 'no response in ' . TIMEOUT . ' s',
             default                        => 'connection closed, nothing sent',
         };
     }

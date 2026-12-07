@@ -6,8 +6,6 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../lib/http/probe.php';
 
-if (! headers_sent()) {
-    header('Content-Type: application/json');
-}
+header('Content-Type: application/json');
 
 echo Matter\Research\Http\report();
