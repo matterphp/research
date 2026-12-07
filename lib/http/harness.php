@@ -37,24 +37,21 @@ function run(string $caseDir, array $requests): void
     try {
         $targets = targets();
         $results = [];
+        $seen    = [];
 
         foreach ($requests as $name => $request) {
             $raw = raw($request);
 
             foreach ($targets as $service => $target) {
-                $result   = send($service, $target['port'], $raw);
-                $deadline = microtime(true) + 15;
+                $result = $name === 'baseline' ? baseline($service, $target, $raw) : send($service, $target['port'], $raw);
 
-                // A target that gives the well-formed request no answer at all is not up, or not up yet.
-                while ($name === 'baseline' && $result['status'] === null) {
-                    if (microtime(true) > $deadline) {
-                        throw new RuntimeException("Service {$service} gave the baseline request no response.");
-                    }
-
-                    usleep(250_000);
-                    $result = send($service, $target['port'], $raw);
+                // The probe also leaves its report in a file. The file shows whether PHP ran when the
+                // response did not carry the report back.
+                if ($result['report'] === null && ($left = left($target['php'])) !== null && $left['id'] !== $seen[$service]) {
+                    $result = array_replace($result, ['report' => $left, 'from' => 'file']);
                 }
 
+                $seen[$service]           = $result['report']['id'] ?? $seen[$service];
                 $results[$name][$service] = $result;
             }
         }
@@ -70,7 +67,11 @@ function run(string $caseDir, array $requests): void
     $readme   = fill($readme, 'requests', method($requests));
     $readme   = fill($readme, 'results', $markdown);
 
-    $record = ['date' => $date, 'servers' => $targets, 'requests' => []];
+    $record = [
+        'date'     => $date,
+        'servers'  => array_map(static fn (array $target): array => array_diff_key($target, ['php' => true]), $targets),
+        'requests' => [],
+    ];
 
     foreach ($requests as $name => $request) {
         $record['requests'][$name] = ['request' => raw($request), 'responses' => $results[$name]];
@@ -86,12 +87,11 @@ function run(string $caseDir, array $requests): void
  * The running HTTP targets, read from Docker. A target is a Compose service that carries the
  * `research.http.server` label.
  *
- * @return array<string, array{description: string, image: string, version: string, port: int}>
+ * @return array<string, array{description: string, image: string, version: string, port: int, php: string}>
  */
 function targets(): array
 {
-    $root = dirname(__DIR__, 2);
-    $ids  = docker($root, 'compose', 'ps', '-q');
+    $ids = docker('compose', 'ps', '-q');
 
     if ($ids === []) {
         throw new RuntimeException('No services are running. Start them with: docker compose up -d --build');
@@ -100,13 +100,23 @@ function targets(): array
     $targets  = [];
     $expected = [];
 
-    foreach (json_decode(implode("\n", docker($root, 'compose', 'config', '--format', 'json')), true, flags: JSON_THROW_ON_ERROR)['services'] as $service => $definition) {
+    foreach (json_decode(implode("\n", docker('compose', 'config', '--format', 'json')), true, flags: JSON_THROW_ON_ERROR)['services'] as $service => $definition) {
         if (isset($definition['labels']['research.http.server'])) {
             $expected[] = $service;
         }
     }
 
-    foreach (json_decode(implode("\n", docker($root, 'inspect', ...$ids)), true, flags: JSON_THROW_ON_ERROR) as $container) {
+    $containers = json_decode(implode("\n", docker('inspect', ...$ids)), true, flags: JSON_THROW_ON_ERROR);
+    $php        = [];
+
+    // PHP-FPM runs in a container of its own, which shares the network namespace of its web server.
+    foreach ($containers as $container) {
+        if (str_starts_with($container['HostConfig']['NetworkMode'], 'container:')) {
+            $php[substr($container['HostConfig']['NetworkMode'], 10)] = $container['Id'];
+        }
+    }
+
+    foreach ($containers as $container) {
         $labels = $container['Config']['Labels'];
 
         if (! isset($labels['research.http.server'])) {
@@ -123,8 +133,9 @@ function targets(): array
         $targets[$service] = [
             'description' => $labels['research.http.server'],
             'image'       => $container['Config']['Image'],
-            'version'     => docker($root, 'exec', $container['Id'], 'sh', '-c', $labels['research.http.version'] . ' 2>&1')[0] ?? '',
+            'version'     => docker('exec', $container['Id'], 'sh', '-c', $labels['research.http.version'] . ' 2>&1')[0] ?? '',
             'port'        => (int) $port,
+            'php'         => $php[$container['Id']] ?? $container['Id'],
         ];
     }
 
@@ -139,12 +150,14 @@ function targets(): array
 }
 
 /**
+ * Run a docker command from the repository root.
+ *
  * @return list<string> the lines the command printed
  */
-function docker(string $root, string ...$arguments): array
+function docker(string ...$arguments): array
 {
     $command = 'docker ' . implode(' ', array_map(escapeshellarg(...), $arguments));
-    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $root);
+    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, dirname(__DIR__, 2));
 
     if ($process === false) {
         throw new RuntimeException("Could not start: {$command}");
@@ -161,6 +174,47 @@ function docker(string $root, string ...$arguments): array
 }
 
 /**
+ * Send the baseline request until it reaches PHP, then check that the report the probe leaves in
+ * a file can be read.
+ *
+ * @param array{port: int, php: string} $target
+ *
+ * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}
+ */
+function baseline(string $service, array $target, string $raw): array
+{
+    $deadline = microtime(true) + 15;
+
+    // A target where the well-formed request does not reach PHP is not up, or not up yet.
+    while (($result = send($service, $target['port'], $raw))['report'] === null) {
+        if (microtime(true) > $deadline) {
+            throw new RuntimeException("The baseline request did not reach PHP on {$service}.");
+        }
+
+        usleep(250_000);
+    }
+
+    // A worker loads the probe once, so it runs an old probe until its service restarts.
+    if ((left($target['php'])['id'] ?? null) !== ($result['report']['id'] ?? false)) {
+        throw new RuntimeException("The report the probe leaves in a file could not be read on {$service}. If the probe has changed, restart the services.");
+    }
+
+    return $result;
+}
+
+/**
+ * The report the probe last left in its file, in the container PHP runs in.
+ *
+ * @return array<string, mixed>|null
+ */
+function left(string $container): ?array
+{
+    $report = json_decode(implode("\n", docker('exec', $container, 'sh', '-c', 'cat /tmp/research-report.json 2>/dev/null || true')), true);
+
+    return is_array($report) ? $report : null;
+}
+
+/**
  * @param array{lines: list<string>, body?: string} $request
  */
 function raw(array $request): string
@@ -173,7 +227,7 @@ function raw(array $request): string
  * The write side stays open while reading, because a client that half-closes can be taken for
  * one that gave up.
  *
- * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>}
+ * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}
  */
 function send(string $service, int $port, string $raw): array
 {
@@ -205,12 +259,12 @@ function send(string $service, int $port, string $raw): array
 
     fclose($socket);
 
-    $result = ['ended' => $ended] + parse($response) + ['report' => null];
+    $result = ['ended' => $ended] + parse($response) + ['report' => null, 'from' => null];
     $report = json_decode($result['body'], true);
 
     if (is_array($report) && ($report['probe'] ?? null) === 'matter-research') {
         // A body that is a probe report is kept once, decoded.
-        $result = array_replace($result, ['body' => '', 'report' => $report]);
+        $result = array_replace($result, ['body' => '', 'report' => $report, 'from' => 'response']);
     }
 
     return $result;
@@ -256,7 +310,7 @@ function parse(string $response): array
 
 /**
  * The form a header name takes as a `$_SERVER` key, without the `HTTP_` prefix. Two names that
- * differ only by case, or by dash against underscore, have the same form.
+ * differ only in letter case, or in using a dash or an underscore, have the same form.
  */
 function key(string $name): string
 {
@@ -413,9 +467,9 @@ function method(array $requests): string
 }
 
 /**
- * @param array<string, array{description: string, image: string, version: string, port: int}>                                                                         $targets
+ * @param array<string, array{description: string, image: string, version: string, port: int, php: string}>                                                            $targets
  * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, payload?: list<string>}>                  $requests
- * @param array<string, array<string, array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>}>>                $results
+ * @param array<string, array<string, array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}>> $results
  */
 function results(string $case, string $date, array $targets, array $requests, array $results): string
 {
@@ -425,11 +479,10 @@ function results(string $case, string $date, array $targets, array $requests, ar
 
     foreach ($targets as $service => $target) {
         $reports   = array_filter(array_column(array_column($results, $service), 'report'));
-        $php       = $results['baseline'][$service]['report']['php'] ?? null;
+        $php       = $results['baseline'][$service]['report']['php'] ?? [];
         $first     = array_column($reports, 'getallheaders');
         $second    = array_column($reports, 'apache_request_headers');
         $functions = match (true) {
-            $reports === []                                                  => 'PHP did not run',
             array_filter([...$first, ...$second], is_array(...)) === []       => 'neither exists',
             $first === $second                                               => 'same entries, same order, in every report',
             array_map(entries(...), $first) === array_map(entries(...), $second) => 'same entries in every report, not always in the same order',
@@ -440,13 +493,37 @@ function results(string $case, string $date, array $targets, array $requests, ar
             "`{$service}`",
             $target['description'],
             code($target['version']),
-            $php === null ? 'PHP did not run' : $php['version'],
-            $php === null ? '' : code($php['sapi']),
+            (string) ($php['version'] ?? ''),
+            code((string) ($php['sapi'] ?? '')),
             $functions,
         ];
     }
 
     $out[] = "### Servers\n\n" . table(['Service', 'Server', 'Server version', 'PHP', 'SAPI', '`getallheaders()` and `apache_request_headers()`'], $rows);
+
+    $rows = [];
+
+    foreach ($requests as $name => $request) {
+        $row = ["`{$name}`"];
+
+        foreach ($targets as $service => $target) {
+            $result = $results[$name][$service];
+            $short  = match (true) {
+                preg_match('~^HTTP/\S+ (\d{3})~', (string) $result['status'], $match) === 1 => $match[1],
+                $result['status'] !== null || $result['body'] !== ''                        => 'not HTTP',
+                $result['ended'] === 'timeout'                                              => 'timeout',
+                default                                                                     => 'closed',
+            };
+
+            $row[] = $result['report'] === null ? $short : "**{$short}**";
+        }
+
+        $rows[] = $row;
+    }
+
+    $out[] = "### Overview\n\n"
+        . "Each cell is the status code of the response, or what happened in place of one. Bold marks a request that reached PHP.\n\n"
+        . table(['Request', ...array_map(static fn (string $service): string => "`{$service}`", array_keys($targets))], $rows);
 
     foreach ($requests as $name => $request) {
         $rows = [];
@@ -458,7 +535,11 @@ function results(string $case, string $date, array $targets, array $requests, ar
             $rows[] = [
                 "`{$service}`",
                 outcome($result),
-                $result['report'] === null ? 'no' : 'yes',
+                match ($result['from']) {
+                    'response' => 'yes',
+                    'file'     => 'yes, though the response did not carry the report',
+                    default    => 'no',
+                },
                 match (true) {
                     $result['report'] === null => '',
                     $handed === []             => 'nothing under these names',
@@ -475,7 +556,6 @@ function results(string $case, string $date, array $targets, array $requests, ar
     foreach ($targets as $service => $target) {
         $numbers = [];
         $unsent  = [];
-        $ran     = false;
 
         foreach ($requests as $name => $request) {
             $report = $results[$name][$service]['report'];
@@ -483,8 +563,6 @@ function results(string $case, string $date, array $targets, array $requests, ar
             if ($report === null) {
                 continue;
             }
-
-            $ran = true;
 
             if (isset($report['worker']['request'])) {
                 $numbers[] = $report['worker']['request'];
@@ -499,7 +577,6 @@ function results(string $case, string $date, array $targets, array $requests, ar
             "`{$service}`",
             $numbers === [] ? 'no worker script' : implode(', ', $numbers),
             match (true) {
-                ! $ran         => 'PHP did not run',
                 $unsent === [] => 'nothing',
                 default        => implode('<br>', array_keys($unsent)),
             },
@@ -508,7 +585,7 @@ function results(string $case, string $date, array $targets, array $requests, ar
 
     $out[] = "### Carried over or added\n\n"
         . "The second column is the worker script's own count of requests handled, for each request of this case in order. "
-        . "The third column lists every header PHP reported under a name the request did not contain, every body reported for a request sent without one, and any query, form, file or cookie values reported for a request that carried none. Names are compared, not values.\n\n"
+        . "The third column lists every header PHP reported under a name the request did not contain, every body reported for a request sent without one, and any query, form, file or cookie values reported for a request that carried none. For headers, names are compared and values are not.\n\n"
         . table(['Service', 'Worker request numbers', 'Reported but not sent'], $rows);
 
     return implode("\n\n", $out);

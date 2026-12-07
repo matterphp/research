@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Matter\Research\Http;
 
 /**
- * Everything PHP was handed for the current request, as JSON.
+ * Everything PHP was handed for the current request, as JSON. The same JSON is left in a file,
+ * because a response does not always carry it back. The response to HEAD has no body.
  *
  * A worker script may set two globals before it runs a probe. `research_worker` holds the number
  * of requests that worker has handled. `research_roadrunner` holds the payload RoadRunner
@@ -15,8 +16,9 @@ function report(): string
 {
     $roadrunner = $GLOBALS['research_roadrunner'] ?? null;
 
-    return json_encode([
+    $report = json_encode([
         'probe'                  => 'matter-research',
+        'id'                     => bin2hex(random_bytes(8)),
         'php'                    => ['version' => PHP_VERSION, 'sapi' => PHP_SAPI, 'pid' => getmypid()],
         'worker'                 => $GLOBALS['research_worker'] ?? null,
         '_SERVER'                => $_SERVER,
@@ -31,4 +33,8 @@ function report(): string
         'roadrunner'             => $roadrunner,
         // ponytail: bytes that are not UTF-8 are substituted. Report base64 beside the text when a case sends such bytes.
     ], JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+
+    file_put_contents('/tmp/research-report.json', $report);
+
+    return $report;
 }
