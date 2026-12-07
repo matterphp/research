@@ -45,6 +45,7 @@ tables.
 | --- | --- |
 | [receiving-headers](receiving-headers/README.md) | How do request headers reach PHP on each server? |
 | [repeated-host-and-length](repeated-host-and-length/README.md) | What does each server do when `Host` or `Content-Length` is repeated? |
+| [request-methods](request-methods/README.md) | Which request methods reach PHP on each server, and what happens to the rest? |
 
 ## HTTP cases
 
@@ -92,15 +93,19 @@ this, pinned in `servers/roadrunner/composer.lock`.
   `baseline` request.
 - The harness reads until the server closes the connection, or until five seconds pass with nothing received. It
   records the status line and whether PHP ran. A server's own error page, a closed connection and a timeout
-  are all results. "PHP ran" means the body of the response was the probe's report.
-- A run stops without writing results when a target is not running, or gives the `baseline` request no response
-  at all.
+  are all results.
+- `probe.php` also leaves each report in a file inside the container. When a response does not carry the
+  report back, the harness reads that file to find out whether PHP ran. The response to `HEAD` is one such
+  response. "PHP ran" means the probe produced a report for the request, by either route.
+- A run stops without writing results when a target is not running, when the `baseline` request does not reach
+  PHP on a target, or when the report file cannot be read.
 - `probe.php` reports everything PHP was handed, not only the field under test: `$_SERVER`, `$_GET`, `$_POST`,
   `$_COOKIE`, `$_FILES`, `getallheaders()` and `apache_request_headers()` where they exist, the body from
   `php://input`, and RoadRunner's payload. All of it goes into `results.json`.
-- The results tables in the README pick out the headers the case names, wherever they surfaced in the report.
+- The results open with an overview, one row per request and one column per target. The tables after it pick
+  out the headers and fields the case names, wherever they surfaced in the report.
   A last table lists what PHP reported that the request did not contain. A worker that carried state from one
-  request into the next would show there. The table compares names, not values.
+  request into the next would show there. For headers, the table compares names and not values.
 
 ### Adding a server
 
@@ -109,6 +114,9 @@ service listens for HTTP on container port 80, publishes that port, mounts the r
 labels: `research.http.server` describes it, and `research.http.version` is a command that prints its version
 inside the container. A server that does not run PHP files by path needs a worker script that runs
 `/<case>/probe.php` for a request to that path, as the two worker servers have. No case changes.
+
+The FrankenPHP worker and the RoadRunner worker each load `lib/http/probe.php` once. After a change to that
+file, restart the services with `docker compose restart`.
 
 ### Adding an HTTP case
 

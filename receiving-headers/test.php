@@ -23,7 +23,7 @@ Matter\Research\Http\run(__DIR__, [
         'show'  => ['x-MiXeD-cAsE'],
     ],
     'colliding-names' => [
-        'about' => 'Two names that differ only by dash against underscore.',
+        'about' => 'Two names that differ only in using a dash or an underscore.',
         'lines' => [...$get, 'X-Under-Score: dash', 'X_Under_Score: underscore', 'Connection: close'],
         'show'  => ['X-Under-Score'],
     ],

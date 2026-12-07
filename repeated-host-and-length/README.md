@@ -133,7 +133,7 @@ AAAAA
 
 <!-- results -->
 
-Run on 2026-12-07 21:06 UTC with `php repeated-host-and-length/test.php`. Every report is in [results.json](results.json) in full.
+Run on 2026-12-07 21:36 UTC with `php repeated-host-and-length/test.php`. Every report is in [results.json](results.json) in full.
 
 ### Servers
 
@@ -153,6 +153,21 @@ Run on 2026-12-07 21:06 UTC with `php repeated-host-and-length/test.php`. Every 
 | `php-builtin-8.6` | PHP built-in server | `PHP 8.6.0` | 8.6.0 | `cli-server` | same entries, same order, in every report |
 | `roadrunner-8.5` | RoadRunner | `rr version 3.3.2 (build time: 2026-12-03T05:52:16+0000, go1.27.4), OS: linux, arch: arm64` | 8.5.13 | `cli` | neither exists |
 | `roadrunner-8.6` | RoadRunner | `rr version 3.3.2 (build time: 2026-12-03T05:52:16+0000, go1.27.4), OS: linux, arch: arm64` | 8.6.0 | `cli` | neither exists |
+
+### Overview
+
+Each cell is the status code of the response, or what happened in place of one. Bold marks a request that reached PHP.
+
+| Request | `apache-fpm-8.5` | `apache-fpm-8.6` | `apache-mod-php-8.5` | `apache-mod-php-8.6` | `frankenphp-classic-8.5` | `frankenphp-classic-8.6` | `frankenphp-worker-8.5` | `frankenphp-worker-8.6` | `nginx-fpm-8.5` | `nginx-fpm-8.6` | `php-builtin-8.5` | `php-builtin-8.6` | `roadrunner-8.5` | `roadrunner-8.6` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `baseline` | **200** | **200** | **200** | **200** | **200** | **200** | **200** | **200** | **200** | **200** | **200** | **200** | **200** | **200** |
+| `host-twice-same` | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | **200** | **200** | 400 | 400 |
+| `host-twice-different` | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | **200** | **200** | 400 | 400 |
+| `host-missing` | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | **200** | **200** | 400 | 400 |
+| `length-twice-same` | 400 | 400 | 400 | 400 | **200** | **200** | **200** | **200** | 400 | 400 | **200** | **200** | **200** | **200** |
+| `length-twice-different` | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | **200** | **200** | 400 | 400 |
+| `length-twice-different-reversed` | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | **200** | **200** | 400 | 400 |
+| `length-list` | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | 400 | closed | closed | 400 | 400 |
 
 ### Results for `baseline`
 
@@ -308,7 +323,7 @@ Run on 2026-12-07 21:06 UTC with `php repeated-host-and-length/test.php`. Every 
 
 ### Carried over or added
 
-The second column is the worker script's own count of requests handled, for each request of this case in order. The third column lists every header PHP reported under a name the request did not contain, every body reported for a request sent without one, and any query, form, file or cookie values reported for a request that carried none. Names are compared, not values.
+The second column is the worker script's own count of requests handled, for each request of this case in order. The third column lists every header PHP reported under a name the request did not contain, every body reported for a request sent without one, and any query, form, file or cookie values reported for a request that carried none. For headers, names are compared and values are not.
 
 | Service | Worker request numbers | Reported but not sent |
 | --- | --- | --- |
@@ -318,14 +333,14 @@ The second column is the worker script's own count of requests handled, for each
 | `apache-mod-php-8.6` | no worker script | nothing |
 | `frankenphp-classic-8.5` | no worker script | nothing |
 | `frankenphp-classic-8.6` | no worker script | nothing |
-| `frankenphp-worker-8.5` | 21, 22 | nothing |
-| `frankenphp-worker-8.6` | 21, 22 | nothing |
+| `frankenphp-worker-8.5` | 80, 81 | nothing |
+| `frankenphp-worker-8.6` | 80, 81 | nothing |
 | `nginx-fpm-8.5` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `nginx-fpm-8.6` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `php-builtin-8.5` | no worker script | nothing |
 | `php-builtin-8.6` | no worker script | nothing |
-| `roadrunner-8.5` | 21, 22 | nothing |
-| `roadrunner-8.6` | 21, 22 | nothing |
+| `roadrunner-8.5` | 80, 81 | nothing |
+| `roadrunner-8.6` | 80, 81 | nothing |
 
 <!-- /results -->
 
