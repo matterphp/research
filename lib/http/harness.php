@@ -21,9 +21,10 @@ const BASELINE = [
  * `body`, a sentence `about` it, and what to pick out of each report for the results table:
  * `show` names headers to look for wherever they could surface, `server` names further
  * `$_SERVER` keys, `globals` names superglobals to list whole, such as `_GET`, and `payload` names
- * further fields of RoadRunner's request context.
+ * further fields of RoadRunner's request context. `times` sends the request that many times to each
+ * target, for a request whose result is not the same every time.
  *
- * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>}> $requests
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int}> $requests
  */
 function run(string $caseDir, array $requests): void
 {
@@ -52,8 +53,15 @@ function run(string $caseDir, array $requests): void
                     $result = array_replace($result, ['report' => $left, 'from' => 'file']);
                 }
 
-                $seen[$service]           = $result['report']['id'] ?? $seen[$service];
-                $results[$name][$service] = $result;
+                $seen[$service] = $result['report']['id'] ?? $seen[$service];
+                $sends          = [$result];
+
+                while (count($sends) < ($request['times'] ?? 1)) {
+                    $sends[]        = $again = send($service, $target['port'], $raw);
+                    $seen[$service] = $again['report']['id'] ?? $seen[$service];
+                }
+
+                $results[$name][$service] = $result + (count($sends) > 1 ? ['variants' => variants($sends, $request)] : []);
             }
         }
     } catch (RuntimeException $exception) {
@@ -176,6 +184,32 @@ function docker(string ...$arguments): array
     }
 
     return array_values(array_filter(explode("\n", trim((string) $output)), static fn (string $line): bool => $line !== ''));
+}
+
+/**
+ * The distinct results among the sends of one request to one target, each with the number of
+ * sends that gave it. Two results are the same when the rows they make in the results table are
+ * the same.
+ *
+ * @param list<array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}> $sends
+ * @param array{body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>} $request
+ *
+ * @return list<array{times: int, result: array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}}>
+ */
+function variants(array $sends, array $request): array
+{
+    $variants = [];
+
+    foreach ($sends as $send) {
+        $key = json_encode(cells($send, $request), JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+
+        $variants[$key] ??= ['times' => 0, 'result' => $send];
+        $variants[$key]['times']++;
+    }
+
+    usort($variants, static fn (array $a, array $b): int => $b['times'] <=> $a['times']);
+
+    return $variants;
 }
 
 /**
@@ -477,8 +511,8 @@ function method(array $requests): string
 
 /**
  * @param array<string, array{description: string, image: string, version: string, port: int, php: string}>                                                            $targets
- * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>}>                  $requests
- * @param array<string, array<string, array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}>> $results
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int}>     $requests
+ * @param array<string, array<string, array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string, variants?: list<array{times: int, result: array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}}>}>> $results
  */
 function results(string $case, string $date, array $targets, array $requests, array $results): string
 {
@@ -537,27 +571,15 @@ function results(string $case, string $date, array $targets, array $requests, ar
     foreach ($requests as $name => $request) {
         $rows = [];
 
-        foreach ($targets as $service => $target) {
-            $result = $results[$name][$service];
-            $handed = $result['report'] === null ? [] : handed($result['report'], $request);
+        $times = $request['times'] ?? 1;
 
-            $rows[] = [
-                "`{$service}`",
-                outcome($result),
-                match ($result['from']) {
-                    'response' => 'yes',
-                    'file'     => 'yes, though the response did not carry the report',
-                    default    => 'no',
-                },
-                match (true) {
-                    $result['report'] === null => '',
-                    $handed === []             => 'nothing under these names',
-                    default                    => pairs($handed),
-                },
-            ];
+        foreach ($targets as $service => $target) {
+            foreach ($results[$name][$service]['variants'] ?? [['times' => 1, 'result' => $results[$name][$service]]] as $variant) {
+                $rows[] = ["`{$service}`", ...($times > 1 ? ["{$variant['times']} of {$times}"] : []), ...cells($variant['result'], $request)];
+            }
         }
 
-        $out[] = "### Results for `{$name}`\n\n" . table(['Service', 'Response', 'PHP ran', 'What PHP was handed'], $rows);
+        $out[] = "### Results for `{$name}`\n\n" . table(['Service', ...($times > 1 ? ['Sends'] : []), 'Response', 'PHP ran', 'What PHP was handed'], $rows);
     }
 
     $rows = [];
@@ -594,7 +616,9 @@ function results(string $case, string $date, array $targets, array $requests, ar
 
     $out[] = "### Carried over or added\n\n"
         . "The second column is the worker script's own count of requests handled, for each request of this case in order. "
-        . "The third column lists every header PHP reported under a name the request did not contain, every body reported for a request sent without one, and any query, form, file or cookie values reported for a request that carried none. For headers, names are compared and values are not.\n\n"
+        . "The third column lists every header PHP reported under a name the request did not contain, every body reported for a request sent without one, and any query, form, file or cookie values reported for a request that carried none. For headers, names are compared and values are not."
+        . (array_filter(array_column($requests, 'times'), static fn (int $times): bool => $times > 1) === [] ? '' : ' For a request sent more than once, both columns are from its first send.')
+        . "\n\n"
         . table(['Service', 'Worker request numbers', 'Reported but not sent'], $rows);
 
     return implode("\n\n", $out);
@@ -616,6 +640,34 @@ function outcome(array $result): string
     return code($result['status'])
         . (str_starts_with($result['rest'], 'HTTP/') ? ', then ' . code(explode("\r\n", $result['rest'])[0]) : '')
         . ($result['ended'] === 'timeout' ? ', connection left open' : '');
+}
+
+/**
+ * The cells of a results table that one result fills: the response, whether PHP ran, and what
+ * PHP was handed.
+ *
+ * @param array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string} $result
+ * @param array{body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>} $request
+ *
+ * @return array{string, string, string}
+ */
+function cells(array $result, array $request): array
+{
+    $handed = $result['report'] === null ? [] : handed($result['report'], $request);
+
+    return [
+        outcome($result),
+        match ($result['from']) {
+            'response' => 'yes',
+            'file'     => 'yes, though the response did not carry the report',
+            default    => 'no',
+        },
+        match (true) {
+            $result['report'] === null => '',
+            $handed === []             => 'nothing under these names',
+            default                    => pairs($handed),
+        },
+    ];
 }
 
 /**

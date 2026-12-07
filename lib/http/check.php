@@ -7,6 +7,7 @@ declare(strict_types=1);
 use function Matter\Research\Http\handed;
 use function Matter\Research\Http\parse;
 use function Matter\Research\Http\unsent;
+use function Matter\Research\Http\variants;
 
 require __DIR__ . '/harness.php';
 
@@ -36,5 +37,9 @@ $report = [
 
 $check(array_column(unsent($report, "GET / HTTP/1.1\r\nhost: research.test\r\n\r\n"), 0) === ["\$_SERVER['HTTP_X_STALE']", "getallheaders()['X-Stale']", 'body'], 'a header and a body that were not sent are found');
 $check(array_column(handed($report, ['show' => ['host'], 'server' => ['SERVER_NAME']]), 0) === ["\$_SERVER['HTTP_HOST']", "\$_SERVER['SERVER_NAME']", "getallheaders()['Host']"], 'a header is found wherever it surfaced');
+
+$ok  = parse("HTTP/1.1 200 OK\r\n\r\n") + ['ended' => 'closed', 'report' => null, 'from' => null];
+$bad = array_replace($ok, ['status' => 'HTTP/1.1 400 Bad Request']);
+$check(array_column(variants([$ok, $bad, $ok], []), 'times') === [2, 1], 'sends that gave the same result are counted together');
 
 echo "ok\n";
