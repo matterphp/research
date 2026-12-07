@@ -131,7 +131,7 @@ services:
     labels:
       research.http.server: "RoadRunner, `http.raw_body` on"
       research.http.version: "rr --version"
-      research.http.cases: "parameter-names repeated-parameters form-body-methods request-parse-body input-limits"
+      research.http.cases: "parameter-names repeated-parameters form-body-methods request-parse-body input-limits multipart-parts"
   roadrunner-raw-body-8.6:
     <<: *roadrunner-raw-body
     build:
