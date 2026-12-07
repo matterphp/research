@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme-header-dark.svg">
+  <img alt="Matter" src=".github/readme-header-light.svg">
+</picture>
+
 # Matter research
 
 Matter is a PHP framework. Its designs are recorded as RFCs in the `matterphp/spec` repository. Some of those
