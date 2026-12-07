@@ -20,9 +20,10 @@ const BASELINE = [
  * Each request is a list of `lines` (the request line, then the header lines), an optional
  * `body`, a sentence `about` it, and what to pick out of each report for the results table:
  * `show` names headers to look for wherever they could surface, `server` names further
- * `$_SERVER` keys, and `payload` names further fields of RoadRunner's request context.
+ * `$_SERVER` keys, `globals` names superglobals to list whole, such as `_GET`, and `payload` names
+ * further fields of RoadRunner's request context.
  *
- * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, payload?: list<string>}> $requests
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>}> $requests
  */
 function run(string $caseDir, array $requests): void
 {
@@ -338,7 +339,7 @@ function entries(?array $array): ?array
  * report held them.
  *
  * @param array<string, mixed>                                                           $report
- * @param array{body?: string, show?: list<string>, server?: list<string>, payload?: list<string>} $request
+ * @param array{body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>} $request
  *
  * @return list<array{string, mixed}>
  */
@@ -354,6 +355,10 @@ function handed(array $report, array $request): array
         if (in_array($name, $request['server'] ?? [], true) || in_array(preg_replace('~^HTTP_~', '', $name), $wanted, true)) {
             $found[] = ["\$_SERVER['{$name}']", $value];
         }
+    }
+
+    foreach ($request['globals'] ?? [] as $name) {
+        $found[] = ["\${$name}", $report[$name]];
     }
 
     foreach (['getallheaders', 'apache_request_headers'] as $function) {
@@ -460,7 +465,7 @@ function method(array $requests): string
     $sections = [];
 
     foreach ($requests as $name => $request) {
-        $sections[] = "### `{$name}`\n\n{$request['about']}\n\n```http\n" . implode("\n", $request['lines']) . "\n\n" . (($request['body'] ?? '') === '' ? '' : $request['body'] . "\n") . '```';
+        $sections[] = "### `{$name}`\n\n{$request['about']}\n\n```http\n" . implode("\n", $request['lines']) . "\n\n" . (($request['body'] ?? '') === '' ? '' : rtrim(str_replace("\r\n", "\n", $request['body'])) . "\n") . '```';
     }
 
     return implode("\n\n", $sections);
@@ -468,7 +473,7 @@ function method(array $requests): string
 
 /**
  * @param array<string, array{description: string, image: string, version: string, port: int, php: string}>                                                            $targets
- * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, payload?: list<string>}>                  $requests
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>}>                  $requests
  * @param array<string, array<string, array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}>> $results
  */
 function results(string $case, string $date, array $targets, array $requests, array $results): string
