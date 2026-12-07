@@ -54,7 +54,7 @@ The cases so far are about HTTP. The code they share is in `lib/http/`. It is no
 later case about something else brings its own method.
 
 ```
-compose.yaml       one target service per server and PHP version
+compose.yaml       the target services
 servers/           each server's own configuration
 lib/http/
   harness.php      finds the running targets, sends the requests, writes the results
@@ -64,7 +64,7 @@ lib/http/
 
 ### Targets
 
-Each server runs once per PHP version. The image tags are in `compose.yaml`, each pinned to an exact version.
+Each server in the table below runs once per PHP version. The image tags are in `compose.yaml`, each pinned to an exact version.
 The versions a result ran against are read from the running containers and recorded with the result.
 
 | Service | Server | Configuration |
@@ -77,8 +77,9 @@ The versions a result ran against are read from the running containers and recor
 | `frankenphp-worker-*` | FrankenPHP in worker mode | `servers/frankenphp-worker/` |
 | `roadrunner-*` | RoadRunner | `servers/roadrunner/` |
 
-Every server runs on its defaults, with the least configuration that makes it run PHP. No container loads a
-`php.ini`. The two worker servers run one worker each, so consecutive requests reach the same PHP process.
+Every server in this table runs on its defaults, with the least configuration that makes it run PHP. No
+container loads a `php.ini`. The two worker servers run one worker each, so consecutive requests reach the same
+PHP process.
 
 RoadRunner does not fill PHP's superglobals. It hands each request to a worker as a payload of two strings, a
 context and a body, and the context is a protobuf message. The worker in `servers/roadrunner/` reports the
@@ -86,12 +87,20 @@ context twice: as the bytes that arrived, base64 encoded, and as the fields thos
 RoadRunner's own message definition. No request object is built from it. The worker needs two packages to do
 this, pinned in `servers/roadrunner/composer.lock`.
 
+Four more targets change one setting each. They run only in the cases named here, and the README of such a case
+says so.
+
+| Service | Server | Setting changed | Cases |
+| --- | --- | --- | --- |
+| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names` |
+| `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names` |
+
 ### How an HTTP case works
 
 - `test.php` lists the case's requests as raw lines. The harness joins them with CRLF and writes the bytes to a
   TCP socket. No HTTP client is involved, so a malformed request arrives as written.
-- Every target gets every request, in order. Before the case's own requests, each target gets a well-formed
-  `baseline` request.
+- Every target the case runs on gets every request, in order. Before the case's own requests, each target gets
+  a well-formed `baseline` request.
 - The harness reads until the server closes the connection, or until five seconds pass with nothing received. It
   records the status line and whether PHP ran. A server's own error page, a closed connection and a timeout
   are all results.
@@ -115,6 +124,9 @@ service listens for HTTP on container port 80, publishes that port, mounts the r
 labels: `research.http.server` describes it, and `research.http.version` is a command that prints its version
 inside the container. A server that does not run PHP files by path needs a worker script that runs
 `/<case>/probe.php` for a request to that path, as the two worker servers have. No case changes.
+
+A target that changes a setting of a server already listed carries a third label, `research.http.cases`. It
+holds the names of the cases the target runs in, separated by spaces. Every other case leaves the target out.
 
 The FrankenPHP worker and the RoadRunner worker each load `lib/http/probe.php` once. After a change to that
 file, restart the services with `docker compose restart`.
