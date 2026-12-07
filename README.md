@@ -53,6 +53,8 @@ tables.
 | [array-names](array-names/README.md) | What does each server hand PHP for query and form parameter names that use brackets? |
 | [parse-str](parse-str/README.md) | Does `parse_str()` give exactly what PHP puts in `$_GET` and `$_POST`? |
 | [input-limits](input-limits/README.md) | What do each server and PHP do when a request passes one of PHP's input limits, and can PHP code tell that input was dropped? |
+| [cookies](cookies/README.md) | Does the `Cookie` header reach PHP as the client sent it on each server, and what does `$_COOKIE` hold by comparison? |
+| [multipart-parts](multipart-parts/README.md) | What do PHP and each server make of the parts of a multipart body, and what does `$_FILES` hold? |
 
 ## HTTP cases
 
@@ -107,7 +109,7 @@ RoadRunner. The other five servers load it from `servers/php/raw-body.ini`.
 | `apache-fpm-raw-body-*` | Apache with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
 | `frankenphp-classic-raw-body-*` | FrankenPHP in classic mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
 | `frankenphp-worker-raw-body-*` | FrankenPHP in worker mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
-| `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body`, `input-limits` |
+| `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body`, `input-limits`, `multipart-parts` |
 
 ### How an HTTP case works
 
@@ -160,8 +162,10 @@ case has tested why a pair differs.
 | Case | nginx with PHP-FPM, Apache with PHP-FPM | Apache with mod_php, Apache with PHP-FPM |
 | --- | --- | --- |
 | [array-names](array-names/README.md) | agree on all 25 requests | agree on all 25 requests |
+| [cookies](cookies/README.md) | differ on 1 of 15: `two-headers` | agree on all 15 requests |
 | [form-body-methods](form-body-methods/README.md) | agree on all 9 requests | agree on all 9 requests |
 | [input-limits](input-limits/README.md) | differ on 13 of 26: `query-8192`, `query-16384`, `query-32768`, `query-65536`, `query-131072`, `query-262144`, `query-524288`, `query-1048576`, `query-2097152`, `body-form-2mib`, `body-multipart-2mib`, `body-form-9mib`, `body-multipart-9mib` | agree on all 26 requests |
+| [multipart-parts](multipart-parts/README.md) | differ on 4 of 87: `post-large-file`, `post-large-field`, `put-large-file`, `put-large-field` | agree on all 87 requests |
 | [parameter-names](parameter-names/README.md) | agree on all 9 requests | agree on all 9 requests |
 | [parse-str](parse-str/README.md) | agree on all 49 requests | agree on all 49 requests |
 | [receiving-headers](receiving-headers/README.md) | differ on 1 of 9: `repeated-single-header` | differ on 4 of 9: `mixed-case`, `colliding-names`, `order`, `order-again` |
