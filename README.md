@@ -51,6 +51,8 @@ tables.
 | [form-body-methods](form-body-methods/README.md) | Which request methods have their form body parsed before PHP code runs on each server, and when can the body as sent still be read? |
 | [request-parse-body](request-parse-body/README.md) | What does PHP's `request_parse_body()` return on each server, and what does it leave behind? |
 | [array-names](array-names/README.md) | What does each server hand PHP for query and form parameter names that use brackets? |
+| [parse-str](parse-str/README.md) | Does `parse_str()` give exactly what PHP puts in `$_GET` and `$_POST`? |
+| [input-limits](input-limits/README.md) | What do each server and PHP do when a request passes one of PHP's input limits, and can PHP code tell that input was dropped? |
 
 ## HTTP cases
 
@@ -99,13 +101,13 @@ RoadRunner. The other five servers load it from `servers/php/raw-body.ini`.
 
 | Service | Server | Setting changed | Cases |
 | --- | --- | --- | --- |
-| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body` |
-| `nginx-fpm-raw-body-*` | nginx with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body` |
-| `apache-mod-php-raw-body-*` | Apache with mod_php | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body` |
-| `apache-fpm-raw-body-*` | Apache with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body` |
-| `frankenphp-classic-raw-body-*` | FrankenPHP in classic mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body` |
-| `frankenphp-worker-raw-body-*` | FrankenPHP in worker mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body` |
-| `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body` |
+| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body`, `input-limits` |
+| `nginx-fpm-raw-body-*` | nginx with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
+| `apache-mod-php-raw-body-*` | Apache with mod_php | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
+| `apache-fpm-raw-body-*` | Apache with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
+| `frankenphp-classic-raw-body-*` | FrankenPHP in classic mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
+| `frankenphp-worker-raw-body-*` | FrankenPHP in worker mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
+| `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body`, `input-limits` |
 
 ### How an HTTP case works
 
@@ -119,6 +121,14 @@ RoadRunner. The other five servers load it from `servers/php/raw-body.ini`.
 - The harness reads until the server closes the connection, or until five seconds pass with nothing received. It
   records the status line and whether PHP ran. A server's own error page, a closed connection and a timeout
   are all results.
+- A server can answer and close the connection before it has read a large request, and the close can discard
+  the answer before the client reads it. The harness writes a request in pieces of 64 KiB and reads whatever has
+  arrived after each piece. When nothing came back, it sends a request over 64 KiB again, up to three more
+  times.
+- PHP can write a warning into a response before the probe's report. The harness finds the report after it, and
+  the results quote the first 200 characters of the text that came first.
+- In `results.json`, the request and the probe's report have every string over 4,096 bytes cut to its first 64
+  bytes and a note of its length, and every array over 256 entries cut to its first 8 and a note of its count.
 - `probe.php` also leaves each report in a file inside the container. When a response does not carry the
   report back, the harness reads that file to find out whether PHP ran. The response to `HEAD` is one such
   response. "PHP ran" means the probe produced a report for the request, by either route.
@@ -151,7 +161,9 @@ case has tested why a pair differs.
 | --- | --- | --- |
 | [array-names](array-names/README.md) | agree on all 25 requests | agree on all 25 requests |
 | [form-body-methods](form-body-methods/README.md) | agree on all 9 requests | agree on all 9 requests |
+| [input-limits](input-limits/README.md) | differ on 13 of 26: `query-8192`, `query-16384`, `query-32768`, `query-65536`, `query-131072`, `query-262144`, `query-524288`, `query-1048576`, `query-2097152`, `body-form-2mib`, `body-multipart-2mib`, `body-form-9mib`, `body-multipart-9mib` | agree on all 26 requests |
 | [parameter-names](parameter-names/README.md) | agree on all 9 requests | agree on all 9 requests |
+| [parse-str](parse-str/README.md) | agree on all 49 requests | agree on all 49 requests |
 | [receiving-headers](receiving-headers/README.md) | differ on 1 of 9: `repeated-single-header` | differ on 4 of 9: `mixed-case`, `colliding-names`, `order`, `order-again` |
 | [repeated-host-and-length](repeated-host-and-length/README.md) | agree on all 8 requests | agree on all 8 requests |
 | [repeated-parameters](repeated-parameters/README.md) | agree on all 7 requests | agree on all 7 requests |
