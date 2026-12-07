@@ -1,0 +1,111 @@
+# Matter research
+
+Matter is a PHP framework. Its designs are recorded as RFCs in the `matterphp/spec` repository. Some of those
+designs depend on facts about the outside world, such as what a web server hands to PHP when a client repeats a
+header. This repository holds the tests that establish those facts, and their results.
+
+## What a case is
+
+A case asks one question, runs a test that answers it, and records the result. Each case is a directory at the
+root of the repository:
+
+```
+receiving-headers/
+  README.md       the question, why it matters, the method, the results, what the results show
+  probe.php       runs inside the thing under test and reports what it sees
+  test.php        runs the test and writes the results
+  results.json    everything the test collected, in full
+```
+
+A case observes and records. It holds no expected values and cannot fail, apart from the thing under test being
+unreachable. Its results are committed, so a design document can cite one result at a fixed commit. Running a
+case again replaces its results, and git keeps the history.
+
+## Running a case
+
+The host needs Docker with Compose, and PHP 8.5 or later.
+
+```
+docker compose up -d --build
+php receiving-headers/test.php
+```
+
+The test prints its results, and rewrites the generated parts of the case's `README.md` and its `results.json`.
+The written parts of the README are not regenerated. After a run, read "What the results show" against the new
+tables.
+
+## The cases
+
+| Case | Question |
+| --- | --- |
+| [receiving-headers](receiving-headers/README.md) | How do request headers reach PHP on each server? |
+| [repeated-host-and-length](repeated-host-and-length/README.md) | What does each server do when `Host` or `Content-Length` is repeated? |
+
+## HTTP cases
+
+The cases so far are about HTTP. What they share is in `lib/http/`, and is no part of what a case is. A later
+case about something else brings its own method.
+
+```
+compose.yaml       one target service per server and PHP version
+servers/           each server's own configuration
+lib/http/
+  harness.php      finds the running targets, sends the requests, writes the results
+  probe.php        reports everything PHP was handed for a request, as JSON
+  check.php        checks the harness's own parsing
+```
+
+### Targets
+
+Each server runs once per PHP version. The image tags are in `compose.yaml`, each pinned to an exact version.
+The versions a result ran against are read from the running containers and recorded with the result.
+
+| Service | Server | Configuration |
+| --- | --- | --- |
+| `php-builtin-*` | PHP's built-in server, `php -S` | none |
+| `nginx-fpm-*` | nginx, with PHP-FPM in `nginx-fpm-*-php` | `servers/nginx-fpm/` |
+| `apache-mod-php-*` | Apache with mod_php | none, the image's own |
+| `apache-fpm-*` | Apache, with PHP-FPM in `apache-fpm-*-php` | `servers/apache-fpm/` |
+| `frankenphp-classic-*` | FrankenPHP in classic mode | `servers/frankenphp-classic/` |
+| `frankenphp-worker-*` | FrankenPHP in worker mode | `servers/frankenphp-worker/` |
+| `roadrunner-*` | RoadRunner | `servers/roadrunner/` |
+
+Every server runs on its defaults, with the least configuration that makes it run PHP. No container loads a
+`php.ini`. The two worker servers run one worker each, so consecutive requests reach the same PHP process.
+
+RoadRunner does not fill PHP's superglobals. It hands each request to a worker as a payload of two strings, a
+context and a body, and the context is a protobuf message. The worker in `servers/roadrunner/` reports the
+context twice: as the bytes that arrived, base64 encoded, and as the fields those bytes decode to under
+RoadRunner's own message definition. No request object is built from it. The worker needs two packages to do
+this, pinned in `servers/roadrunner/composer.lock`.
+
+### How an HTTP case works
+
+- `test.php` lists the case's requests as raw lines. The harness joins them with CRLF and writes the bytes to a
+  TCP socket. No HTTP client is involved, so a malformed request arrives as written.
+- Every target gets every request, in order. Before the case's own requests, each target gets a well-formed
+  `baseline` request.
+- The harness reads until the server closes the connection, or until five seconds pass with nothing received. It
+  records the status line and whether PHP ran. A server's own error page, a closed connection and a timeout
+  are all results. "PHP ran" means the body of the response was the probe's report.
+- A run stops without writing results when a target is not running, or gives the `baseline` request no response
+  at all.
+- `probe.php` reports everything PHP was handed, not only the field under test: `$_SERVER`, `$_GET`, `$_POST`,
+  `$_COOKIE`, `$_FILES`, `getallheaders()` and `apache_request_headers()` where they exist, the body from
+  `php://input`, and RoadRunner's payload. All of it goes into `results.json`.
+- The results tables in the README pick out the headers the case names, wherever they surfaced in the report.
+  A last table lists what PHP reported that the request did not contain, which is how a worker carrying state
+  from one request into the next would show. It compares names, not values.
+
+### Adding a server
+
+Add a service to `compose.yaml` and, where the server needs configuration, a directory under `servers/`. The
+service listens for HTTP on container port 80, publishes that port, mounts the repository, and carries two
+labels: `research.http.server` describes it, and `research.http.version` is a command that prints its version
+inside the container. A server that does not run PHP files by path needs a worker script that runs
+`/<case>/probe.php` for a request to that path, as the two worker servers have. No case changes.
+
+### Adding an HTTP case
+
+Add a directory with a `probe.php` and a `test.php` copied from an existing case, and a `README.md` holding the
+written sections and the two generated regions, `<!-- requests -->` and `<!-- results -->`.
