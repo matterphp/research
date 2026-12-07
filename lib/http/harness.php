@@ -1,0 +1,573 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Matter\Research\Http;
+
+use RuntimeException;
+
+const TIMEOUT = 5.0;
+
+const BASELINE = [
+    'about' => 'A well-formed request, sent first. The PHP version and SAPI in the servers table are read from its report.',
+    'show'  => ['X-Baseline'],
+];
+
+/**
+ * Run an HTTP case: send every request to every running target, then write what came back into
+ * the case's README.md and results.json.
+ *
+ * Each request is a list of `lines` (the request line, then the header lines), an optional
+ * `body`, a sentence `about` it, and what to pick out of each report for the results table:
+ * `show` names headers to look for wherever they could surface, `server` names further
+ * `$_SERVER` keys, and `payload` names further fields of RoadRunner's request context.
+ *
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, payload?: list<string>}> $requests
+ */
+function run(string $caseDir, array $requests): void
+{
+    $case     = basename($caseDir);
+    $requests = ['baseline' => BASELINE + ['lines' => [
+        "GET /{$case}/probe.php HTTP/1.1",
+        'Host: research.test',
+        'X-Baseline: 1',
+        'Connection: close',
+    ]]] + $requests;
+
+    try {
+        $targets = targets();
+        $results = [];
+
+        foreach ($requests as $name => $request) {
+            $raw = raw($request);
+
+            foreach ($targets as $service => $target) {
+                $result   = send($service, $target['port'], $raw);
+                $deadline = microtime(true) + 15;
+
+                // A target that gives the well-formed request no answer at all is not up, or not up yet.
+                while ($name === 'baseline' && $result['status'] === null) {
+                    if (microtime(true) > $deadline) {
+                        throw new RuntimeException("Service {$service} gave the baseline request no response.");
+                    }
+
+                    usleep(250_000);
+                    $result = send($service, $target['port'], $raw);
+                }
+
+                $results[$name][$service] = $result;
+            }
+        }
+    } catch (RuntimeException $exception) {
+        fwrite(STDERR, $exception->getMessage() . "\n");
+
+        exit(1);
+    }
+
+    $date     = gmdate('Y-m-d H:i') . ' UTC';
+    $markdown = results($case, $date, $targets, $requests, $results);
+    $readme   = (string) file_get_contents($caseDir . '/README.md');
+    $readme   = fill($readme, 'requests', method($requests));
+    $readme   = fill($readme, 'results', $markdown);
+
+    file_put_contents($caseDir . '/README.md', $readme);
+    file_put_contents($caseDir . '/results.json', json_encode([
+        'date'     => $date,
+        'servers'  => $targets,
+        'requests' => array_map(
+            static fn (string $name): array => ['request' => raw($requests[$name]), 'responses' => $results[$name]],
+            array_combine(array_keys($requests), array_keys($requests)),
+        ),
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) . "\n");
+
+    echo $markdown, "\n";
+}
+
+/**
+ * The running HTTP targets, read from Docker. A target is a Compose service that carries the
+ * `research.http.server` label.
+ *
+ * @return array<string, array{description: string, image: string, version: string, port: int}>
+ */
+function targets(): array
+{
+    $root = dirname(__DIR__, 2);
+    $ids  = docker($root, 'compose', 'ps', '-q');
+
+    if ($ids === []) {
+        throw new RuntimeException('No services are running. Start them with: docker compose up -d --build');
+    }
+
+    $targets  = [];
+    $expected = [];
+
+    foreach (json_decode(implode("\n", docker($root, 'compose', 'config', '--format', 'json')), true, flags: JSON_THROW_ON_ERROR)['services'] as $service => $definition) {
+        if (isset($definition['labels']['research.http.server'])) {
+            $expected[] = $service;
+        }
+    }
+
+    foreach (json_decode(implode("\n", docker($root, 'inspect', ...$ids)), true, flags: JSON_THROW_ON_ERROR) as $container) {
+        $labels = $container['Config']['Labels'];
+
+        if (! isset($labels['research.http.server'])) {
+            continue;
+        }
+
+        $service = $labels['com.docker.compose.service'];
+        $port    = $container['NetworkSettings']['Ports']['80/tcp'][0]['HostPort'] ?? null;
+
+        if ($port === null) {
+            throw new RuntimeException("Service {$service} is not running, or publishes no port 80.");
+        }
+
+        $targets[$service] = [
+            'description' => $labels['research.http.server'],
+            'image'       => $container['Config']['Image'],
+            'version'     => docker($root, 'exec', $container['Id'], 'sh', '-c', $labels['research.http.version'] . ' 2>&1')[0] ?? '',
+            'port'        => (int) $port,
+        ];
+    }
+
+    // A stopped container is not listed at all, so a target that is down would otherwise go unnoticed.
+    if (($missing = array_diff($expected, array_keys($targets))) !== []) {
+        throw new RuntimeException('Not running: ' . implode(', ', $missing) . '. Start them with: docker compose up -d --build');
+    }
+
+    ksort($targets);
+
+    return $targets;
+}
+
+/**
+ * @return list<string> the lines the command printed
+ */
+function docker(string $root, string ...$arguments): array
+{
+    $command = 'docker ' . implode(' ', array_map(escapeshellarg(...), $arguments));
+    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $root);
+    $output  = stream_get_contents($pipes[1]);
+    $errors  = stream_get_contents($pipes[2]);
+
+    if (proc_close($process) !== 0) {
+        throw new RuntimeException("Failed: {$command}\n{$errors}");
+    }
+
+    return array_values(array_filter(explode("\n", trim((string) $output)), static fn (string $line): bool => $line !== ''));
+}
+
+/**
+ * @param array{lines: list<string>, body?: string} $request
+ */
+function raw(array $request): string
+{
+    return implode("\r\n", $request['lines']) . "\r\n\r\n" . ($request['body'] ?? '');
+}
+
+/**
+ * Write the bytes to a socket and read until the server closes the connection or goes quiet.
+ * The write side stays open while reading, because a client that half-closes can be taken for
+ * one that gave up.
+ *
+ * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>}
+ */
+function send(string $service, int $port, string $raw): array
+{
+    $deadline = microtime(true) + 15;
+
+    while (($socket = @stream_socket_client("tcp://127.0.0.1:{$port}", timeout: 2)) === false) {
+        if (microtime(true) > $deadline) {
+            throw new RuntimeException("Service {$service} is unreachable on port {$port}.");
+        }
+
+        usleep(250_000);
+    }
+
+    stream_set_timeout($socket, (int) TIMEOUT);
+    @fwrite($socket, $raw);
+
+    $response = '';
+    $ended    = 'closed';
+
+    while (! feof($socket)) {
+        $response .= (string) fread($socket, 65536);
+
+        if (stream_get_meta_data($socket)['timed_out']) {
+            $ended = 'timeout';
+
+            break;
+        }
+    }
+
+    fclose($socket);
+
+    $parsed = parse($response);
+    $report = json_decode($parsed['body'], true);
+    $ran    = is_array($report) && ($report['probe'] ?? null) === 'matter-research';
+
+    // A body that is a probe report is kept once, decoded.
+    return ['ended' => $ended] + ['body' => $ran ? '' : $parsed['body']] + $parsed + ['report' => $ran ? $report : null];
+}
+
+/**
+ * Split a response into its status line, its headers, its body, and whatever followed the body.
+ *
+ * @return array{status: ?string, head: string, body: string, rest: string}
+ */
+function parse(string $response): array
+{
+    if (! str_starts_with($response, 'HTTP/')) {
+        return ['status' => null, 'head' => '', 'body' => $response, 'rest' => ''];
+    }
+
+    [$head, $rest] = array_pad(explode("\r\n\r\n", $response, 2), 2, '');
+    $body          = '';
+
+    if (preg_match('~^transfer-encoding:.*chunked~mi', $head) === 1) {
+        while (preg_match('~^([0-9a-f]+)[^\r\n]*\r\n~i', $rest, $match) === 1) {
+            $size = (int) hexdec($match[1]);
+            $rest = substr($rest, strlen($match[0]));
+
+            if ($size === 0) {
+                $rest = (string) preg_replace('~^\r\n~', '', $rest);
+
+                break;
+            }
+
+            $body .= substr($rest, 0, $size);
+            $rest  = substr($rest, $size + 2);
+        }
+    } elseif (preg_match('~^content-length:\s*(\d+)~mi', $head, $match) === 1) {
+        $body = substr($rest, 0, (int) $match[1]);
+        $rest = substr($rest, (int) $match[1]);
+    } else {
+        [$body, $rest] = [$rest, ''];
+    }
+
+    return ['status' => explode("\r\n", $head)[0], 'head' => $head, 'body' => $body, 'rest' => $rest];
+}
+
+/**
+ * The form a header name takes as a `$_SERVER` key, without the `HTTP_` prefix. Two names that
+ * differ only by case, or by dash against underscore, have the same form.
+ */
+function key(string $name): string
+{
+    return strtoupper(strtr($name, '-', '_'));
+}
+
+/**
+ * An array's entries with their order set aside, so two arrays can be compared by content alone.
+ *
+ * @param array<array-key, mixed>|null $array
+ *
+ * @return array<array-key, mixed>|null
+ */
+function entries(?array $array): ?array
+{
+    if ($array !== null) {
+        ksort($array);
+    }
+
+    return $array;
+}
+
+/**
+ * Every place the named headers surfaced in a report, as `where = value` pairs, in the order the
+ * report held them.
+ *
+ * @param array<string, mixed>                                                           $report
+ * @param array{body?: string, show?: list<string>, server?: list<string>, payload?: list<string>} $request
+ *
+ * @return list<array{string, mixed}>
+ */
+function handed(array $report, array $request): array
+{
+    $wanted  = array_map(key(...), $request['show'] ?? []);
+    $found   = [];
+    $payload = $report['roadrunner']['context'] ?? null;
+
+    foreach ($report['_SERVER'] as $name => $value) {
+        $name = (string) $name;
+
+        if (in_array($name, $request['server'] ?? [], true) || in_array(preg_replace('~^HTTP_~', '', $name), $wanted, true)) {
+            $found[] = ["\$_SERVER['{$name}']", $value];
+        }
+    }
+
+    foreach (['getallheaders', 'apache_request_headers'] as $function) {
+        // The second function is shown only where its entries differ from the first function's.
+        if ($function === 'apache_request_headers' && entries($report[$function]) === entries($report['getallheaders'])) {
+            continue;
+        }
+
+        foreach ($report[$function] ?? [] as $name => $value) {
+            if (in_array(key((string) $name), $wanted, true)) {
+                $found[] = ["{$function}()['{$name}']", $value];
+            }
+        }
+    }
+
+    foreach ($payload['header'] ?? [] as $name => $values) {
+        if (in_array(key((string) $name), $wanted, true)) {
+            $found[] = ["payload header['{$name}']", $values];
+        }
+    }
+
+    foreach ($request['payload'] ?? [] as $field) {
+        if ($payload !== null) {
+            $found[] = ["payload {$field}", $payload[$field] ?? null];
+        }
+    }
+
+    if (($request['body'] ?? '') !== '') {
+        $found[] = $payload === null ? ['php://input', $report['input']] : ['payload body', $report['roadrunner']['body']];
+    }
+
+    return $found;
+}
+
+/**
+ * What a report holds that the request did not send: headers under names the request did not
+ * contain, a body when the request had none, and query, form, file or cookie values when the
+ * request carried none. Names are compared, not values, so a stale value under a name the request
+ * did send is not found.
+ *
+ * @param array<string, mixed> $report
+ *
+ * @return list<array{string, mixed}>
+ */
+function unsent(array $report, string $raw): array
+{
+    [$head, $body] = explode("\r\n\r\n", $raw, 2);
+    $sent          = [];
+    $found         = [];
+
+    foreach (array_slice(explode("\r\n", $head), 1) as $line) {
+        $sent[] = key(trim(explode(':', $line, 2)[0]));
+    }
+
+    foreach ($report['_SERVER'] as $name => $value) {
+        $name   = (string) $name;
+        $header = str_starts_with($name, 'HTTP_') || (in_array($name, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) && $value !== '');
+
+        if ($header && ! in_array(preg_replace('~^HTTP_~', '', $name), $sent, true)) {
+            $found[] = ["\$_SERVER['{$name}']", $value];
+        }
+    }
+
+    foreach ($report['getallheaders'] ?? [] as $name => $value) {
+        if (! in_array(key((string) $name), $sent, true)) {
+            $found[] = ["getallheaders()['{$name}']", $value];
+        }
+    }
+
+    foreach ($report['roadrunner']['context']['header'] ?? [] as $name => $values) {
+        if (! in_array(key((string) $name), $sent, true)) {
+            $found[] = ["payload header['{$name}']", $values];
+        }
+    }
+
+    $received = $report['roadrunner']['body'] ?? $report['input'];
+
+    if ($body === '' && $received !== '') {
+        $found[] = ['body', $received];
+    }
+
+    $target = explode(' ', explode("\r\n", $head)[0])[1] ?? '';
+    $unsent = [
+        '_GET'    => ! str_contains($target, '?'),
+        '_POST'   => $body === '',
+        '_FILES'  => $body === '',
+        '_COOKIE' => ! in_array('COOKIE', $sent, true),
+    ];
+
+    foreach ($unsent as $name => $absent) {
+        if ($absent && ($report[$name] ?? []) !== []) {
+            $found[] = ["\${$name}", $report[$name]];
+        }
+    }
+
+    return $found;
+}
+
+/**
+ * @param array<string, array{about: string, lines: list<string>, body?: string}> $requests
+ */
+function method(array $requests): string
+{
+    $sections = [];
+
+    foreach ($requests as $name => $request) {
+        $sections[] = "### `{$name}`\n\n{$request['about']}\n\n```http\n" . implode("\n", $request['lines']) . "\n\n" . (($request['body'] ?? '') === '' ? '' : $request['body'] . "\n") . '```';
+    }
+
+    return implode("\n\n", $sections);
+}
+
+/**
+ * @param array<string, array{description: string, image: string, version: string, port: int}> $targets
+ * @param array<string, array<string, mixed>>                                                  $requests
+ * @param array<string, array<string, array<string, mixed>>>                                   $results
+ */
+function results(string $case, string $date, array $targets, array $requests, array $results): string
+{
+    $out = ["Run on {$date} with `php {$case}/test.php`. Every report is in [results.json](results.json) in full."];
+
+    $rows = [];
+
+    foreach ($targets as $service => $target) {
+        $reports   = array_filter(array_column(array_column($results, $service), 'report'));
+        $php       = $results['baseline'][$service]['report']['php'] ?? null;
+        $first     = array_column($reports, 'getallheaders');
+        $second    = array_column($reports, 'apache_request_headers');
+        $functions = match (true) {
+            $reports === []                                                  => 'PHP did not run',
+            array_filter([...$first, ...$second], is_array(...)) === []       => 'neither exists',
+            $first === $second                                               => 'same entries, same order, in every report',
+            array_map(entries(...), $first) === array_map(entries(...), $second) => 'same entries in every report, not always in the same order',
+            default                                                          => 'different entries in at least one report',
+        };
+
+        $rows[] = [
+            "`{$service}`",
+            $target['description'],
+            code($target['version']),
+            $php === null ? 'PHP did not run' : $php['version'],
+            $php === null ? '' : code($php['sapi']),
+            $functions,
+        ];
+    }
+
+    $out[] = "### Servers\n\n" . table(['Service', 'Server', 'Server version', 'PHP', 'SAPI', '`getallheaders()` and `apache_request_headers()`'], $rows);
+
+    foreach ($requests as $name => $request) {
+        $rows = [];
+
+        foreach ($targets as $service => $target) {
+            $result = $results[$name][$service];
+            $handed = $result['report'] === null ? [] : handed($result['report'], $request);
+
+            $rows[] = [
+                "`{$service}`",
+                outcome($result),
+                $result['report'] === null ? 'no' : 'yes',
+                match (true) {
+                    $result['report'] === null => '',
+                    $handed === []             => 'nothing under these names',
+                    default                    => pairs($handed),
+                },
+            ];
+        }
+
+        $out[] = "### Results for `{$name}`\n\n" . table(['Service', 'Response', 'PHP ran', 'What PHP was handed'], $rows);
+    }
+
+    $rows = [];
+
+    foreach ($targets as $service => $target) {
+        $numbers = [];
+        $unsent  = [];
+        $ran     = false;
+
+        foreach ($requests as $name => $request) {
+            $report = $results[$name][$service]['report'];
+
+            if ($report === null) {
+                continue;
+            }
+
+            $ran = true;
+
+            if (isset($report['worker']['request'])) {
+                $numbers[] = $report['worker']['request'];
+            }
+
+            foreach (unsent($report, raw($request)) as $pair) {
+                $unsent[pairs([$pair])] = true;
+            }
+        }
+
+        $rows[] = [
+            "`{$service}`",
+            $numbers === [] ? 'no worker script' : implode(', ', $numbers),
+            match (true) {
+                ! $ran         => 'PHP did not run',
+                $unsent === [] => 'nothing',
+                default        => implode('<br>', array_keys($unsent)),
+            },
+        ];
+    }
+
+    $out[] = "### Carried over or added\n\n"
+        . "The second column is the worker script's own count of requests handled, for each request of this case in order. "
+        . "The third column lists every header PHP reported under a name the request did not contain, every body reported for a request sent without one, and any query, form, file or cookie values reported for a request that carried none. Names are compared, not values.\n\n"
+        . table(['Service', 'Worker request numbers', 'Reported but not sent'], $rows);
+
+    return implode("\n\n", $out);
+}
+
+/**
+ * @param array{ended: string, status: ?string, body: string, rest: string} $result
+ */
+function outcome(array $result): string
+{
+    if ($result['status'] === null) {
+        return match (true) {
+            $result['body'] !== ''         => 'not HTTP: ' . code(substr($result['body'], 0, 60)),
+            $result['ended'] === 'timeout' => 'no response in ' . (int) TIMEOUT . ' s',
+            default                        => 'connection closed, nothing sent',
+        };
+    }
+
+    return code($result['status'])
+        . (str_starts_with($result['rest'], 'HTTP/') ? ', then ' . code(explode("\r\n", $result['rest'])[0]) : '')
+        . ($result['ended'] === 'timeout' ? ', connection left open' : '');
+}
+
+/**
+ * @param list<array{string, mixed}> $pairs
+ */
+function pairs(array $pairs): string
+{
+    return implode('<br>', array_map(
+        static fn (array $pair): string => code($pair[0]) . ' = ' . code((string) json_encode($pair[1], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)),
+        $pairs,
+    ));
+}
+
+function code(string $text): string
+{
+    return '`' . str_replace('|', '\|', $text) . '`';
+}
+
+/**
+ * @param list<string>       $headings
+ * @param list<list<string>> $rows
+ */
+function table(array $headings, array $rows): string
+{
+    $line = static fn (array $cells): string => '| ' . implode(' | ', $cells) . ' |';
+
+    return implode("\n", [$line($headings), $line(array_fill(0, count($headings), '---')), ...array_map($line, $rows)]);
+}
+
+/**
+ * Replace what lies between `<!-- region -->` and `<!-- /region -->`.
+ */
+function fill(string $document, string $region, string $content): string
+{
+    $filled = preg_replace_callback(
+        "~(<!-- {$region} -->).*?(<!-- /{$region} -->)~s",
+        static fn (array $match): string => "{$match[1]}\n\n{$content}\n\n{$match[2]}",
+        $document,
+        1,
+        $count,
+    );
+
+    if ($count !== 1) {
+        fwrite(STDERR, "README.md has no <!-- {$region} --> region. The results are in results.json only.\n");
+    }
+
+    return (string) $filled;
+}

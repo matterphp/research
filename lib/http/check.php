@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+// Checks the harness's own reading of a response and of a report. Run: php lib/http/check.php
+
+use function Matter\Research\Http\handed;
+use function Matter\Research\Http\parse;
+use function Matter\Research\Http\unsent;
+
+require __DIR__ . '/harness.php';
+
+$check = static function (bool $holds, string $what): void {
+    if (! $holds) {
+        fwrite(STDERR, "FAILED: {$what}\n");
+
+        exit(1);
+    }
+};
+
+$chunked = parse("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n2\r\nde\r\n0\r\n\r\nHTTP/1.1 400 Bad Request\r\n\r\n");
+$check($chunked['status'] === 'HTTP/1.1 200 OK' && $chunked['body'] === 'abcde', 'a chunked body is joined');
+$check($chunked['rest'] === "HTTP/1.1 400 Bad Request\r\n\r\n", 'a second response is kept apart from the first');
+
+$sized = parse("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nokHTTP/1.1 400 Bad Request\r\n\r\n");
+$check($sized['body'] === 'ok' && str_starts_with($sized['rest'], 'HTTP/1.1 400'), 'a sized body ends at its length');
+$check(parse('')['status'] === null && parse('garbage')['body'] === 'garbage', 'bytes that are not a response have no status');
+
+$report = [
+    '_SERVER'                => ['HTTP_HOST' => 'research.test', 'HTTP_X_STALE' => 'old', 'CONTENT_TYPE' => '', 'SERVER_NAME' => 'localhost'],
+    'getallheaders'          => ['Host' => 'research.test', 'X-Stale' => 'old'],
+    'apache_request_headers' => ['X-Stale' => 'old', 'Host' => 'research.test'],
+    'input'                  => 'left over',
+    'roadrunner'             => null,
+];
+
+$check(array_column(unsent($report, "GET / HTTP/1.1\r\nhost: research.test\r\n\r\n"), 0) === ["\$_SERVER['HTTP_X_STALE']", "getallheaders()['X-Stale']", 'body'], 'a header and a body that were not sent are found');
+$check(array_column(handed($report, ['show' => ['host'], 'server' => ['SERVER_NAME']]), 0) === ["\$_SERVER['HTTP_HOST']", "\$_SERVER['SERVER_NAME']", "getallheaders()['Host']"], 'a header is found wherever it surfaced');
+
+echo "ok\n";
