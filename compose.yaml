@@ -1,7 +1,11 @@
-# One target service per server and PHP version. A target carries two labels:
+# One target service per server and PHP version, and four more that change one setting. Every
+# target carries two labels:
 #
 #   research.http.server   a description of the server, which marks the service as an HTTP target
 #   research.http.version  a command that prints the server's version, run inside the container
+#
+# A target that changes one setting of a server also carries research.http.cases, which names the
+# cases it runs in. Every other case leaves it out.
 #
 # Every target listens for cleartext HTTP on container port 80. Docker assigns the host port, and
 # the harness reads it from the running container. The repository is mounted read-only in every
@@ -21,6 +25,16 @@ services:
       research.http.version: "php -r 'echo \"PHP \", PHP_VERSION;'"
   php-builtin-8.6:
     <<: *php-builtin
+    image: php:8.6.0-cli-trixie
+  php-builtin-raw-body-8.5: &php-builtin-raw-body
+    <<: *php-builtin
+    command: ["php", "-d", "enable_post_data_reading=0", "-S", "0.0.0.0:80", "-t", "/app"]
+    labels:
+      research.http.server: "PHP built-in server, `enable_post_data_reading` off"
+      research.http.version: "php -r 'echo \"PHP \", PHP_VERSION;'"
+      research.http.cases: "parameter-names"
+  php-builtin-raw-body-8.6:
+    <<: *php-builtin-raw-body
     image: php:8.6.0-cli-trixie
 
   nginx-fpm-8.5: &nginx-fpm
@@ -107,6 +121,19 @@ services:
       research.http.version: "rr --version"
   roadrunner-8.6:
     <<: *roadrunner
+    build:
+      context: servers/roadrunner
+      args:
+        PHP_IMAGE: php:8.6.0-cli-trixie
+  roadrunner-raw-body-8.5: &roadrunner-raw-body
+    <<: *roadrunner
+    command: ["rr", "serve", "-c", "/app/servers/roadrunner/rr.yaml", "-o", "http.raw_body=true"]
+    labels:
+      research.http.server: "RoadRunner, `http.raw_body` on"
+      research.http.version: "rr --version"
+      research.http.cases: "parameter-names"
+  roadrunner-raw-body-8.6:
+    <<: *roadrunner-raw-body
     build:
       context: servers/roadrunner
       args:

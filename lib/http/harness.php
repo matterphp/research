@@ -36,7 +36,7 @@ function run(string $caseDir, array $requests): void
     ]]] + $requests;
 
     try {
-        $targets = targets();
+        $targets = targets(basename($caseDir));
         $results = [];
         $seen    = [];
 
@@ -85,13 +85,17 @@ function run(string $caseDir, array $requests): void
 }
 
 /**
- * The running HTTP targets, read from Docker. A target is a Compose service that carries the
- * `research.http.server` label.
+ * The running HTTP targets for a case, read from Docker. A target is a Compose service that
+ * carries the `research.http.server` label.
  *
  * @return array<string, array{description: string, image: string, version: string, port: int, php: string}>
  */
-function targets(): array
+function targets(string $case): array
 {
+    // A target that names cases in research.http.cases runs only in those cases.
+    $wanted = static fn (array $labels): bool => isset($labels['research.http.server'])
+        && in_array($case, explode(' ', $labels['research.http.cases'] ?? $case), true);
+
     $ids = docker('compose', 'ps', '-q');
 
     if ($ids === []) {
@@ -102,7 +106,7 @@ function targets(): array
     $expected = [];
 
     foreach (json_decode(implode("\n", docker('compose', 'config', '--format', 'json')), true, flags: JSON_THROW_ON_ERROR)['services'] as $service => $definition) {
-        if (isset($definition['labels']['research.http.server'])) {
+        if ($wanted($definition['labels'] ?? [])) {
             $expected[] = $service;
         }
     }
@@ -120,7 +124,7 @@ function targets(): array
     foreach ($containers as $container) {
         $labels = $container['Config']['Labels'];
 
-        if (! isset($labels['research.http.server'])) {
+        if (! $wanted($labels)) {
             continue;
         }
 
