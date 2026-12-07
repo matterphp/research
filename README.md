@@ -49,6 +49,8 @@ tables.
 | [parameter-names](parameter-names/README.md) | How do query and form field names that contain a dot, a space or a bracket arrive in PHP on each server? |
 | [repeated-parameters](repeated-parameters/README.md) | What does each server hand PHP when a query or form parameter is sent more than once? |
 | [form-body-methods](form-body-methods/README.md) | Which request methods have their form body parsed before PHP code runs on each server, and when can the body as sent still be read? |
+| [request-parse-body](request-parse-body/README.md) | What does PHP's `request_parse_body()` return on each server, and what does it leave behind? |
+| [array-names](array-names/README.md) | What does each server hand PHP for query and form parameter names that use brackets? |
 
 ## HTTP cases
 
@@ -62,6 +64,7 @@ lib/http/
   harness.php      finds the running targets, sends the requests, writes the results
   probe.php        reports everything PHP was handed for a request, as JSON
   check.php        checks the harness's own parsing
+  pairs.php        compares two pairs of targets across every case
 ```
 
 ### Targets
@@ -96,13 +99,13 @@ RoadRunner. The other five servers load it from `servers/php/raw-body.ini`.
 
 | Service | Server | Setting changed | Cases |
 | --- | --- | --- | --- |
-| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names`, `repeated-parameters`, `form-body-methods` |
-| `nginx-fpm-raw-body-*` | nginx with PHP-FPM | `enable_post_data_reading` off | `form-body-methods` |
-| `apache-mod-php-raw-body-*` | Apache with mod_php | `enable_post_data_reading` off | `form-body-methods` |
-| `apache-fpm-raw-body-*` | Apache with PHP-FPM | `enable_post_data_reading` off | `form-body-methods` |
-| `frankenphp-classic-raw-body-*` | FrankenPHP in classic mode | `enable_post_data_reading` off | `form-body-methods` |
-| `frankenphp-worker-raw-body-*` | FrankenPHP in worker mode | `enable_post_data_reading` off | `form-body-methods` |
-| `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters`, `form-body-methods` |
+| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body` |
+| `nginx-fpm-raw-body-*` | nginx with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body` |
+| `apache-mod-php-raw-body-*` | Apache with mod_php | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body` |
+| `apache-fpm-raw-body-*` | Apache with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body` |
+| `frankenphp-classic-raw-body-*` | FrankenPHP in classic mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body` |
+| `frankenphp-worker-raw-body-*` | FrankenPHP in worker mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body` |
+| `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body` |
 
 ### How an HTTP case works
 
@@ -124,10 +127,38 @@ RoadRunner. The other five servers load it from `servers/php/raw-body.ini`.
 - `probe.php` reports everything PHP was handed, not only the field under test: `$_SERVER`, `$_GET`, `$_POST`,
   `$_COOKIE`, `$_FILES`, `getallheaders()` and `apache_request_headers()` where they exist, the body from
   `php://input`, and RoadRunner's payload. All of it goes into `results.json`.
+- A case's probe can also act on the request and report what it found. The `request-parse-body` case calls a
+  function this way.
 - The results open with an overview, one row per request and one column per target. The tables after it pick
   out the headers and fields the case names, wherever they surfaced in the report.
   A last table lists what PHP reported that the request did not contain. A worker that carried state from one
   request into the next would show there. For headers, the table compares names and not values.
+
+### Server and SAPI pairs
+
+Two pairs of targets separate the web server from the way it runs PHP. nginx with PHP-FPM and Apache with
+PHP-FPM run PHP the same way behind different servers. Apache with mod_php and Apache with PHP-FPM run PHP in
+different ways behind Apache. The two Apache targets use different images, and their configuration differs.
+
+The table lists, for each case, the requests on which the two targets of a pair gave different rows in the
+case's results table, on either PHP version. `php lib/http/pairs.php` generates it from each case's
+`results.json`. It does not compare the table of what was carried over or added. It records agreement only. No
+case has tested why a pair differs.
+
+<!-- pairs -->
+
+| Case | nginx with PHP-FPM, Apache with PHP-FPM | Apache with mod_php, Apache with PHP-FPM |
+| --- | --- | --- |
+| [array-names](array-names/README.md) | agree on all 25 requests | agree on all 25 requests |
+| [form-body-methods](form-body-methods/README.md) | agree on all 9 requests | agree on all 9 requests |
+| [parameter-names](parameter-names/README.md) | agree on all 9 requests | agree on all 9 requests |
+| [receiving-headers](receiving-headers/README.md) | differ on 1 of 9: `repeated-single-header` | differ on 4 of 9: `mixed-case`, `colliding-names`, `order`, `order-again` |
+| [repeated-host-and-length](repeated-host-and-length/README.md) | agree on all 8 requests | agree on all 8 requests |
+| [repeated-parameters](repeated-parameters/README.md) | agree on all 7 requests | agree on all 7 requests |
+| [request-methods](request-methods/README.md) | differ on 3 of 16: `trace`, `lowercase`, `mixed-case` | differ on 1 of 16: `trace` |
+| [request-parse-body](request-parse-body/README.md) | agree on all 11 requests | differ on 1 of 11: `baseline` |
+
+<!-- /pairs -->
 
 ### Adding a server
 
