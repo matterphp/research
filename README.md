@@ -46,6 +46,7 @@ tables.
 | [receiving-headers](receiving-headers/README.md) | How do request headers reach PHP on each server? |
 | [repeated-host-and-length](repeated-host-and-length/README.md) | What does each server do when `Host` or `Content-Length` is repeated? |
 | [request-methods](request-methods/README.md) | Which request methods reach PHP on each server, and what happens to the rest? |
+| [parameter-names](parameter-names/README.md) | How do query and form field names that contain a dot, a space or a bracket arrive in PHP on each server? |
 
 ## HTTP cases
 
