@@ -1,5 +1,5 @@
-# One target service per server and PHP version, and four more that change one setting. Every
-# target carries two labels:
+# One target service per server and PHP version, and more that change one setting each. Every
+# target carries these two labels:
 #
 #   research.http.server   a description of the server, which marks the service as an HTTP target
 #   research.http.version  a command that prints the server's version, run inside the container
@@ -32,7 +32,7 @@ services:
     labels:
       research.http.server: "PHP built-in server, `enable_post_data_reading` off"
       research.http.version: "php -r 'echo \"PHP \", PHP_VERSION;'"
-      research.http.cases: "parameter-names repeated-parameters"
+      research.http.cases: "parameter-names repeated-parameters form-body-methods"
   php-builtin-raw-body-8.6:
     <<: *php-builtin-raw-body
     image: php:8.6.0-cli-trixie
@@ -131,10 +131,76 @@ services:
     labels:
       research.http.server: "RoadRunner, `http.raw_body` on"
       research.http.version: "rr --version"
-      research.http.cases: "parameter-names repeated-parameters"
+      research.http.cases: "parameter-names repeated-parameters form-body-methods"
   roadrunner-raw-body-8.6:
     <<: *roadrunner-raw-body
     build:
       context: servers/roadrunner
       args:
         PHP_IMAGE: php:8.6.0-cli-trixie
+
+  # The targets below set enable_post_data_reading to off with servers/php/raw-body.ini.
+  nginx-fpm-raw-body-8.5: &nginx-fpm-raw-body
+    <<: *nginx-fpm
+    labels:
+      research.http.server: "nginx with PHP-FPM, `enable_post_data_reading` off"
+      research.http.version: "nginx -v"
+      research.http.cases: "form-body-methods"
+  nginx-fpm-raw-body-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:nginx-fpm-raw-body-8.5"
+    volumes: [".:/app:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
+  nginx-fpm-raw-body-8.6: *nginx-fpm-raw-body
+  nginx-fpm-raw-body-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:nginx-fpm-raw-body-8.6"
+    volumes: [".:/app:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
+
+  apache-mod-php-raw-body-8.5: &apache-mod-php-raw-body
+    <<: *apache-mod-php
+    volumes: [".:/var/www/html:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
+    labels:
+      research.http.server: "Apache with mod_php, `enable_post_data_reading` off"
+      research.http.version: "apache2 -v"
+      research.http.cases: "form-body-methods"
+  apache-mod-php-raw-body-8.6:
+    <<: *apache-mod-php-raw-body
+    image: php:8.6.0-apache-trixie
+
+  apache-fpm-raw-body-8.5: &apache-fpm-raw-body
+    <<: *apache-fpm
+    labels:
+      research.http.server: "Apache with PHP-FPM, `enable_post_data_reading` off"
+      research.http.version: "httpd -v"
+      research.http.cases: "form-body-methods"
+  apache-fpm-raw-body-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:apache-fpm-raw-body-8.5"
+    volumes: [".:/app:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
+  apache-fpm-raw-body-8.6: *apache-fpm-raw-body
+  apache-fpm-raw-body-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:apache-fpm-raw-body-8.6"
+    volumes: [".:/app:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
+
+  frankenphp-classic-raw-body-8.5: &frankenphp-classic-raw-body
+    <<: *frankenphp-classic
+    volumes: [".:/app:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
+    labels:
+      research.http.server: "FrankenPHP, classic mode, `enable_post_data_reading` off"
+      research.http.version: "frankenphp version"
+      research.http.cases: "form-body-methods"
+  frankenphp-classic-raw-body-8.6:
+    <<: *frankenphp-classic-raw-body
+    image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
+
+  frankenphp-worker-raw-body-8.5: &frankenphp-worker-raw-body
+    <<: *frankenphp-worker
+    volumes: [".:/app:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
+    labels:
+      research.http.server: "FrankenPHP, worker mode, `enable_post_data_reading` off"
+      research.http.version: "frankenphp version"
+      research.http.cases: "form-body-methods"
+  frankenphp-worker-raw-body-8.6:
+    <<: *frankenphp-worker-raw-body
+    image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
