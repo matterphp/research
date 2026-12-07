@@ -48,6 +48,7 @@ tables.
 | [request-methods](request-methods/README.md) | Which request methods reach PHP on each server, and what happens to the rest? |
 | [parameter-names](parameter-names/README.md) | How do query and form field names that contain a dot, a space or a bracket arrive in PHP on each server? |
 | [repeated-parameters](repeated-parameters/README.md) | What does each server hand PHP when a query or form parameter is sent more than once? |
+| [form-body-methods](form-body-methods/README.md) | Which request methods have their form body parsed before PHP code runs on each server, and when can the body as sent still be read? |
 
 ## HTTP cases
 
@@ -79,8 +80,8 @@ The versions a result ran against are read from the running containers and recor
 | `frankenphp-worker-*` | FrankenPHP in worker mode | `servers/frankenphp-worker/` |
 | `roadrunner-*` | RoadRunner | `servers/roadrunner/` |
 
-Every server in this table runs on its defaults, with the least configuration that makes it run PHP. No
-container loads a `php.ini`. The two worker servers run one worker each, so consecutive requests reach the same
+Every server in this table runs on its defaults, with the least configuration that makes it run PHP, and loads
+no `php.ini`. The two worker servers run one worker each, so consecutive requests reach the same
 PHP process.
 
 RoadRunner does not fill PHP's superglobals. It hands each request to a worker as a payload of two strings, a
@@ -89,13 +90,19 @@ context twice: as the bytes that arrived, base64 encoded, and as the fields thos
 RoadRunner's own message definition. No request object is built from it. The worker needs two packages to do
 this, pinned in `servers/roadrunner/composer.lock`.
 
-Four more targets change one setting each. They run only in the cases named here, and the README of such a case
-says so.
+Further targets change one setting each, again once per PHP version. They run only in the cases named here, and
+the README of such a case says so. The setting is given on the command line for the built-in server and for
+RoadRunner. The other five servers load it from `servers/php/raw-body.ini`.
 
 | Service | Server | Setting changed | Cases |
 | --- | --- | --- | --- |
-| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names`, `repeated-parameters` |
-| `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters` |
+| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names`, `repeated-parameters`, `form-body-methods` |
+| `nginx-fpm-raw-body-*` | nginx with PHP-FPM | `enable_post_data_reading` off | `form-body-methods` |
+| `apache-mod-php-raw-body-*` | Apache with mod_php | `enable_post_data_reading` off | `form-body-methods` |
+| `apache-fpm-raw-body-*` | Apache with PHP-FPM | `enable_post_data_reading` off | `form-body-methods` |
+| `frankenphp-classic-raw-body-*` | FrankenPHP in classic mode | `enable_post_data_reading` off | `form-body-methods` |
+| `frankenphp-worker-raw-body-*` | FrankenPHP in worker mode | `enable_post_data_reading` off | `form-body-methods` |
+| `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters`, `form-body-methods` |
 
 ### How an HTTP case works
 
