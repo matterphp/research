@@ -32,7 +32,7 @@ services:
     labels:
       research.http.server: "PHP built-in server, `enable_post_data_reading` off"
       research.http.version: "php -r 'echo \"PHP \", PHP_VERSION;'"
-      research.http.cases: "parameter-names repeated-parameters form-body-methods"
+      research.http.cases: "parameter-names repeated-parameters form-body-methods request-parse-body"
   php-builtin-raw-body-8.6:
     <<: *php-builtin-raw-body
     image: php:8.6.0-cli-trixie
@@ -131,7 +131,7 @@ services:
     labels:
       research.http.server: "RoadRunner, `http.raw_body` on"
       research.http.version: "rr --version"
-      research.http.cases: "parameter-names repeated-parameters form-body-methods"
+      research.http.cases: "parameter-names repeated-parameters form-body-methods request-parse-body"
   roadrunner-raw-body-8.6:
     <<: *roadrunner-raw-body
     build:
@@ -145,7 +145,7 @@ services:
     labels:
       research.http.server: "nginx with PHP-FPM, `enable_post_data_reading` off"
       research.http.version: "nginx -v"
-      research.http.cases: "form-body-methods"
+      research.http.cases: "form-body-methods request-parse-body"
   nginx-fpm-raw-body-8.5-php:
     image: php:8.5.13-fpm-trixie
     network_mode: "service:nginx-fpm-raw-body-8.5"
@@ -162,7 +162,7 @@ services:
     labels:
       research.http.server: "Apache with mod_php, `enable_post_data_reading` off"
       research.http.version: "apache2 -v"
-      research.http.cases: "form-body-methods"
+      research.http.cases: "form-body-methods request-parse-body"
   apache-mod-php-raw-body-8.6:
     <<: *apache-mod-php-raw-body
     image: php:8.6.0-apache-trixie
@@ -172,7 +172,7 @@ services:
     labels:
       research.http.server: "Apache with PHP-FPM, `enable_post_data_reading` off"
       research.http.version: "httpd -v"
-      research.http.cases: "form-body-methods"
+      research.http.cases: "form-body-methods request-parse-body"
   apache-fpm-raw-body-8.5-php:
     image: php:8.5.13-fpm-trixie
     network_mode: "service:apache-fpm-raw-body-8.5"
@@ -189,7 +189,7 @@ services:
     labels:
       research.http.server: "FrankenPHP, classic mode, `enable_post_data_reading` off"
       research.http.version: "frankenphp version"
-      research.http.cases: "form-body-methods"
+      research.http.cases: "form-body-methods request-parse-body"
   frankenphp-classic-raw-body-8.6:
     <<: *frankenphp-classic-raw-body
     image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
@@ -200,7 +200,7 @@ services:
     labels:
       research.http.server: "FrankenPHP, worker mode, `enable_post_data_reading` off"
       research.http.version: "frankenphp version"
-      research.http.cases: "form-body-methods"
+      research.http.cases: "form-body-methods request-parse-body"
   frankenphp-worker-raw-body-8.6:
     <<: *frankenphp-worker-raw-body
     image: dunglas/frankenphp:1.14.1-php8.6.0-trixie

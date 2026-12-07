@@ -83,7 +83,10 @@ function run(string $caseDir, array $requests): void
     ];
 
     foreach ($requests as $name => $request) {
-        $record['requests'][$name] = ['request' => raw($request), 'responses' => $results[$name]];
+        $record['requests'][$name] = [
+            'request'   => raw($request),
+            'responses' => array_map(static fn (array $result): array => recorded($result, $request), $results[$name]),
+        ];
     }
 
     file_put_contents($caseDir . '/README.md', $readme);
@@ -184,6 +187,26 @@ function docker(string ...$arguments): array
     }
 
     return array_values(array_filter(explode("\n", trim((string) $output)), static fn (string $line): bool => $line !== ''));
+}
+
+/**
+ * A result as `results.json` holds it. `handed` holds the fields that the results table lists
+ * for it, so that results can be compared without the case's request list.
+ *
+ * @param array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string, variants?: list<array{times: int, result: array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}}>} $result
+ * @param array{body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>} $request
+ *
+ * @return array<string, mixed>
+ */
+function recorded(array $result, array $request): array
+{
+    $handed = static fn (array $one): array => $one + ['handed' => $one['report'] === null ? null : handed($one['report'], $request)];
+
+    foreach ($result['variants'] ?? [] as $index => $variant) {
+        $result['variants'][$index]['result'] = $handed($variant['result']);
+    }
+
+    return $handed($result);
 }
 
 /**
@@ -424,8 +447,13 @@ function handed(array $report, array $request): array
         }
     }
 
-    if (($request['body'] ?? '') !== '') {
+    // A probe that acts on the request reports the body itself, on either side of what it does.
+    if (($request['body'] ?? '') !== '' && ! isset($report['after'])) {
         $found[] = $payload === null ? ['php://input', $report['input']] : ['payload body', $report['roadrunner']['body']];
+    }
+
+    foreach ($report['after'] ?? [] as $name => $value) {
+        $found[] = [(string) $name, $value];
     }
 
     return $found;

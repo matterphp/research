@@ -11,8 +11,13 @@ namespace Matter\Research\Http;
  * A worker script may set two globals before it runs a probe. `research_worker` holds the number
  * of requests that worker has handled. `research_roadrunner` holds the payload RoadRunner
  * delivered, as the two strings it arrived as.
+ *
+ * A case that acts on the request passes `$after`. It runs once everything else has been read, and
+ * what it returns is reported under `after`.
+ *
+ * @param (callable(): array<string, mixed>)|null $after
  */
-function report(): string
+function report(?callable $after = null): string
 {
     $roadrunner = $GLOBALS['research_roadrunner'] ?? null;
 
@@ -31,6 +36,7 @@ function report(): string
         // Under RoadRunner php://input is the pipe the payloads arrive on, so it is left alone.
         'input'                  => $roadrunner === null ? file_get_contents('php://input') : null,
         'roadrunner'             => $roadrunner,
+        'after'                  => $after === null ? null : $after(),
         // ponytail: bytes that are not UTF-8 are substituted. Report base64 beside the text when a case sends such bytes.
     ], JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
