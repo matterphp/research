@@ -47,6 +47,7 @@ tables.
 | [repeated-host-and-length](repeated-host-and-length/README.md) | What does each server do when `Host` or `Content-Length` is repeated? |
 | [request-methods](request-methods/README.md) | Which request methods reach PHP on each server, and what happens to the rest? |
 | [parameter-names](parameter-names/README.md) | How do query and form field names that contain a dot, a space or a bracket arrive in PHP on each server? |
+| [repeated-parameters](repeated-parameters/README.md) | What does each server hand PHP when a query or form parameter is sent more than once? |
 
 ## HTTP cases
 
@@ -64,7 +65,8 @@ lib/http/
 
 ### Targets
 
-Each server in the table below runs once per PHP version. The image tags are in `compose.yaml`, each pinned to an exact version.
+Each server in the table below runs once per PHP version. The image tags are in `compose.yaml`, each pinned to
+an exact version.
 The versions a result ran against are read from the running containers and recorded with the result.
 
 | Service | Server | Configuration |
@@ -92,8 +94,8 @@ says so.
 
 | Service | Server | Setting changed | Cases |
 | --- | --- | --- | --- |
-| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names` |
-| `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names` |
+| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names`, `repeated-parameters` |
+| `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters` |
 
 ### How an HTTP case works
 
@@ -101,6 +103,9 @@ says so.
   TCP socket. No HTTP client is involved, so a malformed request arrives as written.
 - Every target the case runs on gets every request, in order. Before the case's own requests, each target gets
   a well-formed `baseline` request.
+- A case can send a request more than once to each target, for a request whose result is not the same every
+  time. The results then count the sends that gave each result, and `results.json` keeps one full response for
+  each distinct result.
 - The harness reads until the server closes the connection, or until five seconds pass with nothing received. It
   records the status line and whether PHP ran. A server's own error page, a closed connection and a timeout
   are all results.
