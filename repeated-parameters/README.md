@@ -172,7 +172,7 @@ two
 
 <!-- results -->
 
-Run on 2026-12-07 22:01 UTC with `php repeated-parameters/test.php`. Every report is in [results.json](results.json) in full.
+Run on 2026-12-07 22:17 UTC with `php repeated-parameters/test.php`. Every report is in [results.json](results.json) in full.
 
 ### Servers
 
@@ -185,7 +185,7 @@ Run on 2026-12-07 22:01 UTC with `php repeated-parameters/test.php`. Every repor
 | `frankenphp-classic-8.5` | FrankenPHP, classic mode | `FrankenPHP v1.14.1 PHP 8.5.13 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=` | 8.5.13 | `frankenphp` | same entries in every report, not always in the same order |
 | `frankenphp-classic-8.6` | FrankenPHP, classic mode | `FrankenPHP v1.14.1 PHP 8.6.0 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=` | 8.6.0 | `frankenphp` | same entries in every report, not always in the same order |
 | `frankenphp-worker-8.5` | FrankenPHP, worker mode | `FrankenPHP v1.14.1 PHP 8.5.13 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=` | 8.5.13 | `frankenphp` | same entries in every report, not always in the same order |
-| `frankenphp-worker-8.6` | FrankenPHP, worker mode | `FrankenPHP v1.14.1 PHP 8.6.0 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=` | 8.6.0 | `frankenphp` | same entries, same order, in every report |
+| `frankenphp-worker-8.6` | FrankenPHP, worker mode | `FrankenPHP v1.14.1 PHP 8.6.0 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=` | 8.6.0 | `frankenphp` | same entries in every report, not always in the same order |
 | `nginx-fpm-8.5` | nginx with PHP-FPM | `nginx version: nginx/1.31.10` | 8.5.13 | `fpm-fcgi` | same entries, same order, in every report |
 | `nginx-fpm-8.6` | nginx with PHP-FPM | `nginx version: nginx/1.31.10` | 8.6.0 | `fpm-fcgi` | same entries, same order, in every report |
 | `php-builtin-8.5` | PHP built-in server | `PHP 8.5.13` | 8.5.13 | `cli-server` | same entries, same order, in every report |
@@ -321,12 +321,12 @@ Each cell is the status code of the response, or what happened in place of one. 
 | `php-builtin-8.6` | 30 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `{"u":["two"],"v":"two"}`<br>`php://input` = `"u=one&u%5B%5D=two&v%5B%5D=one&v=two"` |
 | `php-builtin-raw-body-8.5` | 30 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`php://input` = `"u=one&u%5B%5D=two&v%5B%5D=one&v=two"` |
 | `php-builtin-raw-body-8.6` | 30 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`php://input` = `"u=one&u%5B%5D=two&v%5B%5D=one&v=two"` |
-| `roadrunner-8.5` | 23 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":\"two\"}"` |
-| `roadrunner-8.5` | 4 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":\"one\",\"v\":\"two\"}"` |
-| `roadrunner-8.5` | 3 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":[\"one\"]}"` |
+| `roadrunner-8.5` | 21 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":\"two\"}"` |
+| `roadrunner-8.5` | 8 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":\"one\",\"v\":\"two\"}"` |
+| `roadrunner-8.5` | 1 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":[\"one\"]}"` |
 | `roadrunner-8.6` | 24 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":\"two\"}"` |
-| `roadrunner-8.6` | 4 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":\"one\",\"v\":\"two\"}"` |
-| `roadrunner-8.6` | 2 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":[\"one\"]}"` |
+| `roadrunner-8.6` | 4 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":[\"one\"]}"` |
+| `roadrunner-8.6` | 2 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":\"one\",\"v\":\"two\"}"` |
 | `roadrunner-raw-body-8.5` | 30 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `false`<br>`payload body` = `"u=one&u%5B%5D=two&v%5B%5D=one&v=two"` |
 | `roadrunner-raw-body-8.6` | 30 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `false`<br>`payload body` = `"u=one&u%5B%5D=two&v%5B%5D=one&v=two"` |
 
@@ -372,11 +372,11 @@ Each cell is the status code of the response, or what happened in place of one. 
 | `php-builtin-raw-body-8.5` | 30 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`php://input` = `"--research\r\nContent-Disposition: form-data; name=\"u\"\r\n\r\none\r\n--research\r\nContent-Disposition: form-data; name=\"u[]\"\r\n\r\ntwo\r\n--research\r\nContent-Disposition: form-data; name=\"v[]\"\r\n\r\none\r\n--research\r\nContent-Disposition: form-data; name=\"v\"\r\n\r\ntwo\r\n--research--\r\n"` |
 | `php-builtin-raw-body-8.6` | 30 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`php://input` = `"--research\r\nContent-Disposition: form-data; name=\"u\"\r\n\r\none\r\n--research\r\nContent-Disposition: form-data; name=\"u[]\"\r\n\r\ntwo\r\n--research\r\nContent-Disposition: form-data; name=\"v[]\"\r\n\r\none\r\n--research\r\nContent-Disposition: form-data; name=\"v\"\r\n\r\ntwo\r\n--research--\r\n"` |
 | `roadrunner-8.5` | 20 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":\"two\"}"` |
-| `roadrunner-8.5` | 6 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":[\"one\"]}"` |
-| `roadrunner-8.5` | 4 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":\"one\",\"v\":\"two\"}"` |
-| `roadrunner-8.6` | 21 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":\"two\"}"` |
-| `roadrunner-8.6` | 6 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":\"one\",\"v\":\"two\"}"` |
-| `roadrunner-8.6` | 3 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":[\"one\"]}"` |
+| `roadrunner-8.5` | 7 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":\"one\",\"v\":\"two\"}"` |
+| `roadrunner-8.5` | 3 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":[\"one\"]}"` |
+| `roadrunner-8.6` | 22 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":\"two\"}"` |
+| `roadrunner-8.6` | 5 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":[\"two\"],\"v\":[\"one\"]}"` |
+| `roadrunner-8.6` | 3 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `true`<br>`payload body` = `"{\"u\":\"one\",\"v\":\"two\"}"` |
 | `roadrunner-raw-body-8.5` | 30 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `false`<br>`payload body` = `"--research\r\nContent-Disposition: form-data; name=\"u\"\r\n\r\none\r\n--research\r\nContent-Disposition: form-data; name=\"u[]\"\r\n\r\ntwo\r\n--research\r\nContent-Disposition: form-data; name=\"v[]\"\r\n\r\none\r\n--research\r\nContent-Disposition: form-data; name=\"v\"\r\n\r\ntwo\r\n--research--\r\n"` |
 | `roadrunner-raw-body-8.6` | 30 of 30 | `HTTP/1.1 200 OK` | yes | `$_POST` = `[]`<br>`payload parsed` = `false`<br>`payload body` = `"--research\r\nContent-Disposition: form-data; name=\"u\"\r\n\r\none\r\n--research\r\nContent-Disposition: form-data; name=\"u[]\"\r\n\r\ntwo\r\n--research\r\nContent-Disposition: form-data; name=\"v[]\"\r\n\r\none\r\n--research\r\nContent-Disposition: form-data; name=\"v\"\r\n\r\ntwo\r\n--research--\r\n"` |
 
@@ -392,18 +392,18 @@ The second column is the worker script's own count of requests handled, for each
 | `apache-mod-php-8.6` | no worker script | nothing |
 | `frankenphp-classic-8.5` | no worker script | nothing |
 | `frankenphp-classic-8.6` | no worker script | nothing |
-| `frankenphp-worker-8.5` | 370, 371, 372, 373, 374, 404, 405 | nothing |
-| `frankenphp-worker-8.6` | 370, 371, 372, 373, 374, 404, 405 | nothing |
+| `frankenphp-worker-8.5` | 1393, 1394, 1395, 1396, 1397, 1427, 1428 | nothing |
+| `frankenphp-worker-8.6` | 1393, 1394, 1395, 1396, 1397, 1427, 1428 | nothing |
 | `nginx-fpm-8.5` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `nginx-fpm-8.6` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `php-builtin-8.5` | no worker script | nothing |
 | `php-builtin-8.6` | no worker script | nothing |
 | `php-builtin-raw-body-8.5` | no worker script | nothing |
 | `php-builtin-raw-body-8.6` | no worker script | nothing |
-| `roadrunner-8.5` | 490, 491, 492, 493, 494, 524, 525 | nothing |
-| `roadrunner-8.6` | 490, 491, 492, 493, 494, 524, 525 | nothing |
-| `roadrunner-raw-body-8.5` | 203, 204, 205, 206, 207, 237, 238 | nothing |
-| `roadrunner-raw-body-8.6` | 203, 204, 205, 206, 207, 237, 238 | nothing |
+| `roadrunner-8.5` | 913, 914, 915, 916, 917, 947, 948 | nothing |
+| `roadrunner-8.6` | 913, 914, 915, 916, 917, 947, 948 | nothing |
+| `roadrunner-raw-body-8.5` | 21, 22, 23, 24, 25, 55, 56 | nothing |
+| `roadrunner-raw-body-8.6` | 21, 22, 23, 24, 25, 55, 56 | nothing |
 
 <!-- /results -->
 

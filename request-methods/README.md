@@ -208,7 +208,7 @@ Connection: close
 
 <!-- results -->
 
-Run on 2026-12-07 21:37 UTC with `php request-methods/test.php`. Every report is in [results.json](results.json) in full.
+Run on 2026-12-07 22:17 UTC with `php request-methods/test.php`. Every report is in [results.json](results.json) in full.
 
 ### Servers
 
@@ -568,14 +568,14 @@ The second column is the worker script's own count of requests handled, for each
 | `apache-mod-php-8.6` | no worker script | nothing |
 | `frankenphp-classic-8.5` | no worker script | nothing |
 | `frankenphp-classic-8.6` | no worker script | nothing |
-| `frankenphp-worker-8.5` | 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97 | nothing |
-| `frankenphp-worker-8.6` | 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97 | nothing |
+| `frankenphp-worker-8.5` | 1368, 1369, 1370, 1371, 1372, 1373, 1374, 1375, 1376, 1377, 1378, 1379, 1380, 1381, 1382, 1383 | nothing |
+| `frankenphp-worker-8.6` | 1368, 1369, 1370, 1371, 1372, 1373, 1374, 1375, 1376, 1377, 1378, 1379, 1380, 1381, 1382, 1383 | nothing |
 | `nginx-fpm-8.5` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `nginx-fpm-8.6` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `php-builtin-8.5` | no worker script | nothing |
 | `php-builtin-8.6` | no worker script | nothing |
-| `roadrunner-8.5` | 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97 | nothing |
-| `roadrunner-8.6` | 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97 | nothing |
+| `roadrunner-8.5` | 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 898, 899, 900, 901, 902, 903 | nothing |
+| `roadrunner-8.6` | 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 898, 899, 900, 901, 902, 903 | nothing |
 
 <!-- /results -->
 
