@@ -46,5 +46,6 @@ $check(array_column(variants([$ok, $bad, $ok], []), 'times') === [2, 1], 'sends 
 
 $check(shorten(['a' => str_repeat('x', 5000), 'b' => range(1, 300), 'c' => 'kept']) === ['a' => str_repeat('x', 64) . '[cut, 5000 bytes in all]', 'b' => [1, 2, 3, 4, 5, 6, 7, 8, '[cut]' => '300 entries in all'], 'c' => 'kept'], 'a long string and a long array are cut, with a note of their size');
 $check(shown('q=' . str_repeat('a', 70) . "\xFF\x00") === 'q=a[70 times]\xFF\x00', 'a run of one byte and a byte that is not printable are shown readably');
+$check(shown(str_repeat('a', 3_000_000) . 'b') === 'a[3000000 times]b', 'a run of megabytes is shown as a count');
 
 echo "ok\n";

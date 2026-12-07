@@ -298,6 +298,10 @@ Connection: close
 A query string of 32,768 bytes: the name `q` and one value.
 
 ```http
+GET /input-limits/probe.php?q=a[32766 times] HTTP/1.1
+Host: research.test
+Connection: close
+
 ```
 
 ### `query-65536`
@@ -305,6 +309,10 @@ A query string of 32,768 bytes: the name `q` and one value.
 A query string of 65,536 bytes: the name `q` and one value.
 
 ```http
+GET /input-limits/probe.php?q=a[65534 times] HTTP/1.1
+Host: research.test
+Connection: close
+
 ```
 
 ### `query-131072`
@@ -312,6 +320,10 @@ A query string of 65,536 bytes: the name `q` and one value.
 A query string of 131,072 bytes: the name `q` and one value.
 
 ```http
+GET /input-limits/probe.php?q=a[131070 times] HTTP/1.1
+Host: research.test
+Connection: close
+
 ```
 
 ### `query-262144`
@@ -319,6 +331,10 @@ A query string of 131,072 bytes: the name `q` and one value.
 A query string of 262,144 bytes: the name `q` and one value.
 
 ```http
+GET /input-limits/probe.php?q=a[262142 times] HTTP/1.1
+Host: research.test
+Connection: close
+
 ```
 
 ### `query-524288`
@@ -326,6 +342,10 @@ A query string of 262,144 bytes: the name `q` and one value.
 A query string of 524,288 bytes: the name `q` and one value.
 
 ```http
+GET /input-limits/probe.php?q=a[524286 times] HTTP/1.1
+Host: research.test
+Connection: close
+
 ```
 
 ### `query-1048576`
@@ -333,6 +353,10 @@ A query string of 524,288 bytes: the name `q` and one value.
 A query string of 1,048,576 bytes: the name `q` and one value.
 
 ```http
+GET /input-limits/probe.php?q=a[1048574 times] HTTP/1.1
+Host: research.test
+Connection: close
+
 ```
 
 ### `query-2097152`
@@ -340,6 +364,10 @@ A query string of 1,048,576 bytes: the name `q` and one value.
 A query string of 2,097,152 bytes: the name `q` and one value.
 
 ```http
+GET /input-limits/probe.php?q=a[2097150 times] HTTP/1.1
+Host: research.test
+Connection: close
+
 ```
 
 ### `body-form-2mib`
@@ -347,6 +375,13 @@ A query string of 2,097,152 bytes: the name `q` and one value.
 A URL-encoded form body of 2 MiB: the name `f` and one value.
 
 ```http
+POST /input-limits/probe.php HTTP/1.1
+Host: research.test
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 2097152
+Connection: close
+
+f=a[2097150 times]
 ```
 
 ### `body-multipart-2mib`
@@ -354,6 +389,17 @@ A URL-encoded form body of 2 MiB: the name `f` and one value.
 A multipart form body of 2 MiB: one part with the name `f`.
 
 ```http
+POST /input-limits/probe.php HTTP/1.1
+Host: research.test
+Content-Type: multipart/form-data; boundary=research
+Content-Length: 2097152
+Connection: close
+
+--research
+Content-Disposition: form-data; name="f"
+
+a[2097080 times]
+--research--
 ```
 
 ### `body-form-9mib`
@@ -361,6 +407,13 @@ A multipart form body of 2 MiB: one part with the name `f`.
 A URL-encoded form body of 9 MiB: the name `f` and one value.
 
 ```http
+POST /input-limits/probe.php HTTP/1.1
+Host: research.test
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 9437184
+Connection: close
+
+f=a[9437182 times]
 ```
 
 ### `body-multipart-9mib`
@@ -368,6 +421,17 @@ A URL-encoded form body of 9 MiB: the name `f` and one value.
 A multipart form body of 9 MiB: one part with the name `f`.
 
 ```http
+POST /input-limits/probe.php HTTP/1.1
+Host: research.test
+Content-Type: multipart/form-data; boundary=research
+Content-Length: 9437184
+Connection: close
+
+--research
+Content-Disposition: form-data; name="f"
+
+a[9437112 times]
+--research--
 ```
 
 <!-- /requests -->
@@ -376,7 +440,7 @@ A multipart form body of 9 MiB: one part with the name `f`.
 
 <!-- results -->
 
-Run on 2026-12-07 23:09 UTC with `php input-limits/test.php`. Every report is in [results.json](results.json) in full.
+Run on 2026-12-07 23:17 UTC with `php input-limits/test.php`. Every report is in [results.json](results.json) in full.
 
 ### Servers
 
@@ -1320,10 +1384,10 @@ The second column is the worker script's own count of requests handled, for each
 | `frankenphp-classic-8.6` | no worker script | nothing |
 | `frankenphp-classic-raw-body-8.5` | no worker script | nothing |
 | `frankenphp-classic-raw-body-8.6` | no worker script | nothing |
-| `frankenphp-worker-8.5` | 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68 | nothing |
-| `frankenphp-worker-8.6` | 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68 | nothing |
-| `frankenphp-worker-raw-body-8.5` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 | nothing |
-| `frankenphp-worker-raw-body-8.6` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 | nothing |
+| `frankenphp-worker-8.5` | 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106 | nothing |
+| `frankenphp-worker-8.6` | 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106 | nothing |
+| `frankenphp-worker-raw-body-8.5` | 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38 | nothing |
+| `frankenphp-worker-raw-body-8.6` | 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38 | nothing |
 | `nginx-fpm-8.5` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `nginx-fpm-8.6` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
 | `nginx-fpm-raw-body-8.5` | no worker script | `getallheaders()['Content-Length']` = `""`<br>`getallheaders()['Content-Type']` = `""` |
@@ -1332,10 +1396,10 @@ The second column is the worker script's own count of requests handled, for each
 | `php-builtin-8.6` | no worker script | nothing |
 | `php-builtin-raw-body-8.5` | no worker script | nothing |
 | `php-builtin-raw-body-8.6` | no worker script | nothing |
-| `roadrunner-8.5` | 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62 | nothing |
-| `roadrunner-8.6` | 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62 | nothing |
-| `roadrunner-raw-body-8.5` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25 | nothing |
-| `roadrunner-raw-body-8.6` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25 | nothing |
+| `roadrunner-8.5` | 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94 | nothing |
+| `roadrunner-8.6` | 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94 | nothing |
+| `roadrunner-raw-body-8.5` | 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112 | nothing |
+| `roadrunner-raw-body-8.6` | 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112 | nothing |
 
 <!-- /results -->
 

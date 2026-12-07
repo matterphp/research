@@ -752,9 +752,15 @@ function cells(array $result, array $request): array
  */
 function shown(string $request): string
 {
-    $request = (string) preg_replace_callback('~(.)\\1{63,}~s', static fn (array $run): string => $run[1] . '[' . strlen($run[0]) . ' times]', $request);
+    $short = '';
 
-    return (string) preg_replace_callback('~[^\n\x20-\x7E]~', static fn (array $byte): string => sprintf('\\x%02X', ord($byte[0])), $request);
+    // A loop, because a pattern with a backreference fails on a run of megabytes.
+    for ($at = 0; $at < strlen($request); $at += $run) {
+        $run    = strspn($request, $request[$at], $at);
+        $short .= $run >= 64 ? $request[$at] . "[{$run} times]" : substr($request, $at, $run);
+    }
+
+    return (string) preg_replace_callback('~[^\n\x20-\x7E]~', static fn (array $byte): string => sprintf('\\x%02X', ord($byte[0])), $short);
 }
 
 /**
