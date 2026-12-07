@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 use function Matter\Research\Http\handed;
 use function Matter\Research\Http\parse;
+use function Matter\Research\Http\shorten;
+use function Matter\Research\Http\shown;
 use function Matter\Research\Http\unsent;
 use function Matter\Research\Http\variants;
 
@@ -41,5 +43,8 @@ $check(array_column(handed($report, ['show' => ['host'], 'server' => ['SERVER_NA
 $ok  = parse("HTTP/1.1 200 OK\r\n\r\n") + ['ended' => 'closed', 'report' => null, 'from' => null];
 $bad = array_replace($ok, ['status' => 'HTTP/1.1 400 Bad Request']);
 $check(array_column(variants([$ok, $bad, $ok], []), 'times') === [2, 1], 'sends that gave the same result are counted together');
+
+$check(shorten(['a' => str_repeat('x', 5000), 'b' => range(1, 300), 'c' => 'kept']) === ['a' => str_repeat('x', 64) . '[cut, 5000 bytes in all]', 'b' => [1, 2, 3, 4, 5, 6, 7, 8, '[cut]' => '300 entries in all'], 'c' => 'kept'], 'a long string and a long array are cut, with a note of their size');
+$check(shown('q=' . str_repeat('a', 70) . "\xFF\x00") === 'q=a[70 times]\xFF\x00', 'a run of one byte and a byte that is not printable are shown readably');
 
 echo "ok\n";

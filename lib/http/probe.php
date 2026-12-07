@@ -44,3 +44,24 @@ function report(?callable $after = null): string
 
     return $report;
 }
+
+/**
+ * A value with every byte that is not printable ASCII written as `\xNN`, in its keys and in its
+ * strings. A probe uses it where a report has to show the bytes PHP held.
+ */
+function printable(mixed $value): mixed
+{
+    $escape = static fn (string $text): string => (string) preg_replace_callback('~[^\x20-\x7E]~', static fn (array $byte): string => sprintf('\x%02X', ord($byte[0])), $text);
+
+    if (! is_array($value)) {
+        return is_string($value) ? $escape($value) : $value;
+    }
+
+    $escaped = [];
+
+    foreach ($value as $key => $entry) {
+        $escaped[is_string($key) ? $escape($key) : $key] = printable($entry);
+    }
+
+    return $escaped;
+}

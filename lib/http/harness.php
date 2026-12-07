@@ -24,7 +24,7 @@ const BASELINE = [
  * further fields of RoadRunner's request context. `times` sends the request that many times to each
  * target, for a request whose result is not the same every time.
  *
- * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int}> $requests
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int, elide?: array<string, string>}> $requests
  */
 function run(string $caseDir, array $requests): void
 {
@@ -84,7 +84,7 @@ function run(string $caseDir, array $requests): void
 
     foreach ($requests as $name => $request) {
         $record['requests'][$name] = [
-            'request'   => raw($request),
+            'request'   => shorten(raw($request)),
             'responses' => array_map(static fn (array $result): array => recorded($result, $request), $results[$name]),
         ];
     }
@@ -236,6 +236,21 @@ function variants(array $sends, array $request): array
 }
 
 /**
+ * A value with every string over 4,096 bytes cut to its first 64 bytes and a note of its length,
+ * and every array over 256 entries cut to its first 8 and a note of its count. A case that sends
+ * megabytes or thousands of names would otherwise fill the results with copies of them.
+ */
+function shorten(mixed $value): mixed
+{
+    return match (true) {
+        is_array($value) && count($value) > 256     => array_slice($value, 0, 8, true) + ['[cut]' => count($value) . ' entries in all'],
+        is_array($value)                           => array_map(shorten(...), $value),
+        is_string($value) && strlen($value) > 4096 => substr($value, 0, 64) . '[cut, ' . strlen($value) . ' bytes in all]',
+        default                                    => $value,
+    };
+}
+
+/**
  * Send the baseline request until it reaches PHP, then check that the report the probe leaves in
  * a file can be read.
  *
@@ -291,7 +306,7 @@ function raw(array $request): string
  *
  * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}
  */
-function send(string $service, int $port, string $raw): array
+function send(string $service, int $port, string $raw, int $tries = 4): array
 {
     $deadline = microtime(true) + 15;
 
@@ -304,10 +319,21 @@ function send(string $service, int $port, string $raw): array
     }
 
     stream_set_timeout($socket, TIMEOUT);
-    @fwrite($socket, $raw);
 
     $response = '';
     $ended    = 'closed';
+
+    // A server can answer and close before it has read a large request, and the close can discard
+    // the answer. Whatever has arrived is read after each piece of the request is written.
+    foreach (str_split($raw, 65536) as $piece) {
+        if (@fwrite($socket, $piece) !== strlen($piece)) {
+            break;
+        }
+
+        while (arrived($socket) && ($early = (string) fread($socket, 65536)) !== '') {
+            $response .= $early;
+        }
+    }
 
     while (! feof($socket)) {
         $response .= (string) fread($socket, 65536);
@@ -321,15 +347,36 @@ function send(string $service, int $port, string $raw): array
 
     fclose($socket);
 
-    $result = ['ended' => $ended] + parse($response) + ['report' => null, 'from' => null];
-    $report = json_decode($result['body'], true);
+    // Reading between the pieces does not always win that race. A large request that got nothing
+    // back is sent again, up to three more times.
+    if ($response === '' && strlen($raw) > 65536 && $tries > 1) {
+        return send($service, $port, $raw, $tries - 1);
+    }
 
-    if (is_array($report) && ($report['probe'] ?? null) === 'matter-research') {
-        // A body that is a probe report is kept once, decoded.
-        $result = array_replace($result, ['body' => '', 'report' => $report, 'from' => 'response']);
+    $result = ['ended' => $ended] + parse($response) + ['report' => null, 'from' => null];
+    // PHP can write a warning into the body before the probe's report.
+    $start  = strpos($result['body'], '{"probe":"matter-research"');
+    $report = $start === false ? null : json_decode(substr($result['body'], $start), true);
+
+    if (is_array($report)) {
+        // A probe report is kept once, decoded. Whatever came before it stays as the body.
+        $result = array_replace($result, ['body' => substr($result['body'], 0, (int) $start), 'report' => shorten($report), 'from' => 'response']);
     }
 
     return $result;
+}
+
+/**
+ * Whether the socket has something to read now.
+ *
+ * @param resource $socket
+ */
+function arrived($socket): bool
+{
+    $read  = [$socket];
+    $write = $except = null;
+
+    return @stream_select($read, $write, $except, 0) === 1;
 }
 
 /**
@@ -524,14 +571,14 @@ function unsent(array $report, string $raw): array
 }
 
 /**
- * @param array<string, array{about: string, lines: list<string>, body?: string}> $requests
+ * @param array<string, array{about: string, lines: list<string>, body?: string, elide?: array<string, string>}> $requests
  */
 function method(array $requests): string
 {
     $sections = [];
 
     foreach ($requests as $name => $request) {
-        $sections[] = "### `{$name}`\n\n{$request['about']}\n\n```http\n" . implode("\n", $request['lines']) . "\n\n" . (($request['body'] ?? '') === '' ? '' : rtrim(str_replace("\r\n", "\n", $request['body'])) . "\n") . '```';
+        $sections[] = "### `{$name}`\n\n{$request['about']}\n\n```http\n" . strtr(shown(implode("\n", $request['lines']) . "\n\n" . (($request['body'] ?? '') === '' ? '' : rtrim(str_replace("\r\n", "\n", $request['body'])) . "\n")), $request['elide'] ?? []) . '```';
     }
 
     return implode("\n\n", $sections);
@@ -539,7 +586,7 @@ function method(array $requests): string
 
 /**
  * @param array<string, array{description: string, image: string, version: string, port: int, php: string}>                                                            $targets
- * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int}>     $requests
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int, elide?: array<string, string>}>     $requests
  * @param array<string, array<string, array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string, variants?: list<array{times: int, result: array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}}>}>> $results
  */
 function results(string $case, string $date, array $targets, array $requests, array $results): string
@@ -653,7 +700,7 @@ function results(string $case, string $date, array $targets, array $requests, ar
 }
 
 /**
- * @param array{ended: string, status: ?string, body: string, rest: string} $result
+ * @param array{ended: string, status: ?string, body: string, rest: string, report?: ?array<string, mixed>} $result
  */
 function outcome(array $result): string
 {
@@ -666,6 +713,7 @@ function outcome(array $result): string
     }
 
     return code($result['status'])
+        . (($result['report'] ?? null) !== null && $result['body'] !== '' ? ', with ' . code(substr(trim((string) preg_replace('~\s+~', ' ', strip_tags($result['body']))), 0, 200)) . ' before the report' : '')
         . (str_starts_with($result['rest'], 'HTTP/') ? ', then ' . code(explode("\r\n", $result['rest'])[0]) : '')
         . ($result['ended'] === 'timeout' ? ', connection left open' : '');
 }
@@ -696,6 +744,17 @@ function cells(array $result, array $request): array
             default                    => pairs($handed),
         },
     ];
+}
+
+/**
+ * A request as the README shows it. A run of 64 or more of one byte is shown as the byte and a
+ * count, and a byte that is not printable ASCII is shown as `\xNN`.
+ */
+function shown(string $request): string
+{
+    $request = (string) preg_replace_callback('~(.)\\1{63,}~s', static fn (array $run): string => $run[1] . '[' . strlen($run[0]) . ' times]', $request);
+
+    return (string) preg_replace_callback('~[^\n\x20-\x7E]~', static fn (array $byte): string => sprintf('\\x%02X', ord($byte[0])), $request);
 }
 
 /**
