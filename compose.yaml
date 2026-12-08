@@ -204,3 +204,86 @@ services:
   frankenphp-worker-raw-body-8.6:
     <<: *frankenphp-worker-raw-body
     image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
+
+  # The targets below accept HTTP/2 in cleartext on port 80. Each changes only what its server
+  # needs for that, apart from the stack limit noted below. FrankenPHP has none, because it accepts
+  # HTTP/2 in cleartext as configured above.
+  nginx-fpm-h2-8.5: &nginx-fpm-h2
+    <<: *nginx-fpm
+    volumes:
+      - .:/app:ro
+      - ./servers/nginx-fpm/h2.conf:/etc/nginx/conf.d/default.conf:ro
+    labels:
+      research.http.server: "nginx with PHP-FPM, `http2 on`"
+      research.http.version: "nginx -v"
+      research.http.cases: "split-cookies"
+  nginx-fpm-h2-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:nginx-fpm-h2-8.5"
+    volumes: [".:/app:ro"]
+  nginx-fpm-h2-8.6: *nginx-fpm-h2
+  nginx-fpm-h2-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:nginx-fpm-h2-8.6"
+    volumes: [".:/app:ro"]
+
+  apache-fpm-h2-8.5: &apache-fpm-h2
+    <<: *apache-fpm
+    command:
+      - httpd-foreground
+      - -c
+      - Include /app/servers/apache-fpm/research.conf
+      - -c
+      - LoadModule http2_module modules/mod_http2.so
+      - -c
+      - Protocols h2c http/1.1
+    labels:
+      research.http.server: "Apache with PHP-FPM, mod_http2 and `Protocols h2c http/1.1`"
+      research.http.version: "httpd -v"
+      research.http.cases: "split-cookies"
+  apache-fpm-h2-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:apache-fpm-h2-8.5"
+    volumes: [".:/app:ro"]
+  apache-fpm-h2-8.6: *apache-fpm-h2
+  apache-fpm-h2-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:apache-fpm-h2-8.6"
+    volumes: [".:/app:ro"]
+
+  apache-mod-php-h2-8.5: &apache-mod-php-h2
+    <<: *apache-mod-php
+    command: ["sh", "-c", "a2enmod -q http2 && echo 'Protocols h2c http/1.1' > /etc/apache2/conf-enabled/h2.conf && exec apache2-foreground"]
+    labels:
+      research.http.server: "Apache with mod_php, mod_http2 and `Protocols h2c http/1.1`"
+      research.http.version: "apache2 -v"
+      research.http.cases: "split-cookies"
+  apache-mod-php-h2-8.6:
+    <<: *apache-mod-php-h2
+    image: php:8.6.0-apache-trixie
+  # PHP 8.5 stops with a fatal error on the target above, so this one also lifts PHP's stack limit.
+  apache-mod-php-h2-no-stack-limit-8.5: &apache-mod-php-h2-no-stack-limit
+    <<: *apache-mod-php-h2
+    command: ["sh", "-c", "a2enmod -q http2 && echo 'Protocols h2c http/1.1' > /etc/apache2/conf-enabled/h2.conf && echo 'zend.max_allowed_stack_size=-1' > /usr/local/etc/php/conf.d/stack.ini && exec apache2-foreground"]
+    labels:
+      research.http.server: "Apache with mod_php, mod_http2, `Protocols h2c http/1.1` and `zend.max_allowed_stack_size` -1"
+      research.http.version: "apache2 -v"
+      research.http.cases: "split-cookies"
+  apache-mod-php-h2-no-stack-limit-8.6:
+    <<: *apache-mod-php-h2-no-stack-limit
+    image: php:8.6.0-apache-trixie
+
+
+  roadrunner-h2-8.5: &roadrunner-h2
+    <<: *roadrunner
+    command: ["rr", "serve", "-c", "/app/servers/roadrunner/rr.yaml", "-o", "http.http2.h2c=true"]
+    labels:
+      research.http.server: "RoadRunner, `http.http2.h2c` on"
+      research.http.version: "rr --version"
+      research.http.cases: "split-cookies"
+  roadrunner-h2-8.6:
+    <<: *roadrunner-h2
+    build:
+      context: servers/roadrunner
+      args:
+        PHP_IMAGE: php:8.6.0-cli-trixie
