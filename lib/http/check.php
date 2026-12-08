@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Checks the harness's own reading of a response and of a report. Run: php lib/http/check.php
 
 use function Matter\Research\Http\handed;
+use function Matter\Research\Http\outcome;
 use function Matter\Research\Http\parse;
 use function Matter\Research\Http\shorten;
 use function Matter\Research\Http\shown;
@@ -47,5 +48,9 @@ $check(array_column(variants([$ok, $bad, $ok], []), 'times') === [2, 1], 'sends 
 $check(shorten(['a' => str_repeat('x', 5000), 'b' => range(1, 300), 'c' => 'kept']) === ['a' => str_repeat('x', 64) . '[cut, 5000 bytes in all]', 'b' => [1, 2, 3, 4, 5, 6, 7, 8, '[cut]' => '300 entries in all'], 'c' => 'kept'], 'a long string and a long array are cut, with a note of their size');
 $check(shown('q=' . str_repeat('a', 70) . "\xFF\x00") === 'q=a[70 times]\xFF\x00', 'a run of one byte and a byte that is not printable are shown readably');
 $check(shown(str_repeat('a', 3_000_000) . 'b') === 'a[3000000 times]b', 'a run of megabytes is shown as a count');
+
+$none = ['ended' => 'libcurl: Error in the HTTP2 framing layer', 'status' => null, 'body' => '', 'rest' => ''];
+$check(outcome($none) === 'no response, `libcurl: Error in the HTTP2 framing layer`', 'an error from libcurl is quoted where no response came');
+$check(outcome(['ended' => 'closed', 'status' => 'HTTP/2 200', 'body' => "<b>Fatal error</b>:  x\n", 'rest' => '']) === '`HTTP/2 200`, with `Fatal error: x` as the body', 'the body of a 200 that carried no report is quoted');
 
 echo "ok\n";

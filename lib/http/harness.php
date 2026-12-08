@@ -79,6 +79,7 @@ function run(string $caseDir, array $requests): void
     $record = [
         'date'     => $date,
         'servers'  => array_map(static fn (array $target): array => array_diff_key($target, ['php' => true]), $targets),
+        ...array_filter(['client' => client($requests)]),
         'requests' => [],
     ];
 
@@ -304,10 +305,18 @@ function raw(array $request): string
  * The write side stays open while reading, because a client that half-closes can be taken for
  * one that gave up.
  *
- * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}
+ * A request whose first line ends in `HTTP/2` goes through `http2()` instead.
+ *
+ * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string, sent?: list<string>}
  */
 function send(string $service, int $port, string $raw, int $tries = 4): array
 {
+    if (preg_match('~^\S+ \S+ HTTP/2\r\n~', $raw) === 1) {
+        [$response, $ended, $sent] = http2($service, $port, $raw);
+
+        return answer($response, $ended) + ['sent' => $sent];
+    }
+
     $deadline = microtime(true) + 15;
 
     while (($socket = @stream_socket_client("tcp://127.0.0.1:{$port}", timeout: 2)) === false) {
@@ -353,6 +362,97 @@ function send(string $service, int $port, string $raw, int $tries = 4): array
         return send($service, $port, $raw, $tries - 1);
     }
 
+    return answer($response, $ended);
+}
+
+/**
+ * The client that sends a case's HTTP/2 requests, or null for a case that has none.
+ *
+ * @param array<string, array{lines: list<string>}> $requests
+ */
+function client(array $requests): ?string
+{
+    if (preg_grep('~ HTTP/2$~', array_column(array_column($requests, 'lines'), 0)) === []) {
+        return null;
+    }
+
+    $curl = curl_version();
+
+    return 'libcurl ' . ($curl === false ? 'of an unknown version' : $curl['version']) . ', through the curl extension of PHP ' . PHP_VERSION;
+}
+
+/**
+ * Send a request over HTTP/2 in cleartext, with no HTTP/1.1 request before it. libcurl sends it,
+ * through PHP's curl extension. The first line gives `:method` and `:path`, the `Host` line gives
+ * `:authority`, and every other line is one header field.
+ *
+ * libcurl logs each field it puts on the stream. The fields logged are returned, and the send
+ * fails unless they are the request's lines, in order, so a field that libcurl joined, dropped or
+ * added does not go unnoticed.
+ *
+ * @return array{string, string, list<string>} the response as a status line, header lines and a body, how the exchange ended, and the fields sent
+ */
+function http2(string $service, int $port, string $raw): array
+{
+    $lines = explode("\r\n", rtrim($raw));
+
+    if (preg_match('~^(\S+) (\S+) ~', (string) array_shift($lines), $line) !== 1) {
+        throw new RuntimeException('An HTTP/2 request needs a first line with a method and a path.');
+    }
+
+    [, $method, $path] = $line;
+    $expected          = [":method: {$method}", ':scheme: http', ':authority: ', ":path: {$path}"];
+
+    foreach ($lines as $line) {
+        [$name, $value] = explode(': ', $line, 2);
+
+        if (strtolower($name) === 'host') {
+            $expected[2] .= $value;
+        } else {
+            $expected[] = strtolower($name) . ": {$value}";
+        }
+    }
+
+    $log  = fopen('php://temp', 'w+');
+    $curl = curl_init("http://127.0.0.1:{$port}{$path}");
+
+    if ($log === false || $curl === false) {
+        throw new RuntimeException('Could not start libcurl.');
+    }
+
+    curl_setopt_array($curl, [
+        CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_2_PRIOR_KNOWLEDGE,
+        CURLOPT_CUSTOMREQUEST  => $method,
+        // libcurl adds an Accept field of its own unless it is given one with no value.
+        CURLOPT_HTTPHEADER     => [...$lines, 'Accept:'],
+        CURLOPT_HEADER         => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => TIMEOUT,
+        CURLOPT_VERBOSE        => true,
+        CURLOPT_STDERR         => $log,
+    ]);
+
+    $response = curl_exec($curl);
+    $ended    = $response === false ? 'libcurl: ' . preg_replace('~\s+~', ' ', curl_error($curl)) : 'closed';
+
+    rewind($log);
+    preg_match_all('~^\* \[HTTP/2\] \[\d+\] \[(.*)\]$~m', (string) stream_get_contents($log), $logged);
+
+    if ($logged[1] !== $expected) {
+        throw new RuntimeException("libcurl did not send the fields listed to {$service}. It logged: " . implode(' | ', $logged[1]) . ". {$ended}");
+    }
+
+    // libcurl writes the status line of an HTTP/2 response with a space after the code.
+    return [(string) preg_replace('~^(HTTP/2 \d{3}) \r\n~', "\$1\r\n", (string) $response), $ended, $logged[1]];
+}
+
+/**
+ * A response as the harness records it: its parts, and the probe's report where it carried one.
+ *
+ * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}
+ */
+function answer(string $response, string $ended): array
+{
     $result = ['ended' => $ended] + parse($response) + ['report' => null, 'from' => null];
     // PHP can write a warning into the body before the probe's report.
     $start  = strpos($result['body'], '{"probe":"matter-research"');
@@ -593,6 +693,10 @@ function results(string $case, string $date, array $targets, array $requests, ar
 {
     $out = ["Run on {$date} with `php {$case}/test.php`. Every report is in [results.json](results.json) in full."];
 
+    if (($client = client($requests)) !== null) {
+        $out[0] .= " The HTTP/2 requests were sent with {$client}.";
+    }
+
     $rows = [];
 
     foreach ($targets as $service => $target) {
@@ -708,11 +812,13 @@ function outcome(array $result): string
         return match (true) {
             $result['body'] !== ''         => 'not HTTP: ' . code(substr($result['body'], 0, 60)),
             $result['ended'] === 'timeout' => 'no response in ' . TIMEOUT . ' s',
+            $result['ended'] !== 'closed'  => 'no response, ' . code($result['ended']),
             default                        => 'connection closed, nothing sent',
         };
     }
 
     return code($result['status'])
+        . (($result['report'] ?? null) === null && $result['body'] !== '' && preg_match('~^HTTP/\S+ 2\d\d~', $result['status']) === 1 ? ', with ' . code(substr(trim((string) preg_replace('~\s+~', ' ', strip_tags($result['body']))), 0, 200)) . ' as the body' : '')
         . (($result['report'] ?? null) !== null && $result['body'] !== '' ? ', with ' . code(substr(trim((string) preg_replace('~\s+~', ' ', strip_tags($result['body']))), 0, 200)) . ' before the report' : '')
         . (str_starts_with($result['rest'], 'HTTP/') ? ', then ' . code(explode("\r\n", $result['rest'])[0]) : '')
         . ($result['ended'] === 'timeout' ? ', connection left open' : '');
