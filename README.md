@@ -28,7 +28,8 @@ case again replaces its results, and git keeps the history.
 
 ## Running a case
 
-The host needs Docker with Compose, and PHP 8.5 or later.
+The host needs Docker with Compose, and PHP 8.5 or later. The `split-cookies` case also needs PHP's curl
+extension, built against a libcurl that speaks HTTP/2.
 
 ```
 docker compose up -d --build
@@ -55,6 +56,7 @@ tables.
 | [input-limits](input-limits/README.md) | What do each server and PHP do when a request passes one of PHP's input limits, and can PHP code tell that input was dropped? |
 | [cookies](cookies/README.md) | Does the `Cookie` header reach PHP as the client sent it on each server, and what does `$_COOKIE` hold by comparison? |
 | [multipart-parts](multipart-parts/README.md) | What do PHP and each server make of the parts of a multipart body, and what does `$_FILES` hold? |
+| [split-cookies](split-cookies/README.md) | When a client sends its cookies over HTTP/2 as separate `cookie` fields, what does each server hand to PHP? |
 
 ## HTTP cases
 
@@ -97,9 +99,11 @@ context twice: as the bytes that arrived, base64 encoded, and as the fields thos
 RoadRunner's own message definition. No request object is built from it. The worker needs two packages to do
 this, pinned in `servers/roadrunner/composer.lock`.
 
-Further targets change one setting each, again once per PHP version. They run only in the cases named here, and
-the README of such a case says so. The setting is given on the command line for the built-in server and for
-RoadRunner. The other five servers load it from `servers/php/raw-body.ini`.
+Further targets change a server's configuration, again once per PHP version. They run only in the cases named
+here, and the README of such a case says so. The `raw-body` targets change one setting each. It is given on the
+command line for the built-in server and for RoadRunner, and the other five servers load it from
+`servers/php/raw-body.ini`. The `h2` targets change what their server needs to accept HTTP/2 on its cleartext
+port.
 
 | Service | Server | Setting changed | Cases |
 | --- | --- | --- | --- |
@@ -110,11 +114,21 @@ RoadRunner. The other five servers load it from `servers/php/raw-body.ini`.
 | `frankenphp-classic-raw-body-*` | FrankenPHP in classic mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
 | `frankenphp-worker-raw-body-*` | FrankenPHP in worker mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
 | `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body`, `input-limits`, `multipart-parts` |
+| `nginx-fpm-h2-*` | nginx with PHP-FPM | `http2 on` | `split-cookies` |
+| `apache-fpm-h2-*` | Apache with PHP-FPM | `mod_http2` loaded, `Protocols h2c http/1.1` | `split-cookies` |
+| `apache-mod-php-h2-*` | Apache with mod_php | `mod_http2` enabled, `Protocols h2c http/1.1` | `split-cookies` |
+| `apache-mod-php-h2-no-stack-limit-*` | Apache with mod_php | The same, and `zend.max_allowed_stack_size` -1 | `split-cookies` |
+| `roadrunner-h2-*` | RoadRunner | `http.http2.h2c` on | `split-cookies` |
 
 ### How an HTTP case works
 
 - `test.php` lists the case's requests as raw lines. The harness joins them with CRLF and writes the bytes to a
   TCP socket. No HTTP client is involved, so a malformed request arrives as written.
+- A request whose first line ends in `HTTP/2` is the exception. libcurl sends it over HTTP/2 in cleartext,
+  through PHP's curl extension, with the `Host` line as `:authority` and each other line after the first as
+  one header field. libcurl logs the fields it puts on the stream. The harness stops the run unless they are the
+  fields listed, and `results.json` holds them under `sent`. Where libcurl gets no HTTP/2 response, the results
+  quote its error.
 - Every target the case runs on gets every request, in order. Before the case's own requests, each target gets
   a well-formed `baseline` request.
 - A case can send a request more than once to each target, for a request whose result is not the same every
@@ -153,9 +167,9 @@ PHP-FPM run PHP the same way behind different servers. Apache with mod_php and A
 different ways behind Apache. The two Apache targets use different images, and their configuration differs.
 
 The table lists, for each case, the requests on which the two targets of a pair gave different rows in the
-case's results table, on either PHP version. `php lib/http/pairs.php` generates it from each case's
-`results.json`. It does not compare the table of what was carried over or added. It records agreement only. No
-case has tested why a pair differs.
+case's results table, on either PHP version. The order of the entries in a row counts.
+`php lib/http/pairs.php` generates it from each case's `results.json`. It does not compare the table of what
+was carried over or added. It records agreement only. No case has tested why a pair differs.
 
 <!-- pairs -->
 
@@ -173,6 +187,7 @@ case has tested why a pair differs.
 | [repeated-parameters](repeated-parameters/README.md) | agree on all 7 requests | agree on all 7 requests |
 | [request-methods](request-methods/README.md) | differ on 3 of 16: `trace`, `lowercase`, `mixed-case` | differ on 1 of 16: `trace` |
 | [request-parse-body](request-parse-body/README.md) | agree on all 11 requests | differ on 1 of 11: `baseline` |
+| [split-cookies](split-cookies/README.md) | differ on 1 of 7: `http1-two` | differ on 1 of 7: `http1-two` |
 
 <!-- /pairs -->
 
