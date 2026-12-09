@@ -32,7 +32,7 @@ services:
     labels:
       research.http.server: "PHP built-in server, `enable_post_data_reading` off"
       research.http.version: "php -r 'echo \"PHP \", PHP_VERSION;'"
-      research.http.cases: "parameter-names repeated-parameters form-body-methods request-parse-body input-limits"
+      research.http.cases: "parameter-names repeated-parameters form-body-methods request-parse-body input-limits rereading-input"
   php-builtin-raw-body-8.6:
     <<: *php-builtin-raw-body
     image: php:8.6.0-cli-trixie
@@ -145,7 +145,7 @@ services:
     labels:
       research.http.server: "nginx with PHP-FPM, `enable_post_data_reading` off"
       research.http.version: "nginx -v"
-      research.http.cases: "form-body-methods request-parse-body input-limits"
+      research.http.cases: "form-body-methods request-parse-body input-limits rereading-input"
   nginx-fpm-raw-body-8.5-php:
     image: php:8.5.13-fpm-trixie
     network_mode: "service:nginx-fpm-raw-body-8.5"
@@ -162,7 +162,7 @@ services:
     labels:
       research.http.server: "Apache with mod_php, `enable_post_data_reading` off"
       research.http.version: "apache2 -v"
-      research.http.cases: "form-body-methods request-parse-body input-limits"
+      research.http.cases: "form-body-methods request-parse-body input-limits rereading-input"
   apache-mod-php-raw-body-8.6:
     <<: *apache-mod-php-raw-body
     image: php:8.6.0-apache-trixie
@@ -172,7 +172,7 @@ services:
     labels:
       research.http.server: "Apache with PHP-FPM, `enable_post_data_reading` off"
       research.http.version: "httpd -v"
-      research.http.cases: "form-body-methods request-parse-body input-limits"
+      research.http.cases: "form-body-methods request-parse-body input-limits rereading-input"
   apache-fpm-raw-body-8.5-php:
     image: php:8.5.13-fpm-trixie
     network_mode: "service:apache-fpm-raw-body-8.5"
@@ -189,7 +189,7 @@ services:
     labels:
       research.http.server: "FrankenPHP, classic mode, `enable_post_data_reading` off"
       research.http.version: "frankenphp version"
-      research.http.cases: "form-body-methods request-parse-body input-limits"
+      research.http.cases: "form-body-methods request-parse-body input-limits rereading-input"
   frankenphp-classic-raw-body-8.6:
     <<: *frankenphp-classic-raw-body
     image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
@@ -200,7 +200,7 @@ services:
     labels:
       research.http.server: "FrankenPHP, worker mode, `enable_post_data_reading` off"
       research.http.version: "frankenphp version"
-      research.http.cases: "form-body-methods request-parse-body input-limits"
+      research.http.cases: "form-body-methods request-parse-body input-limits rereading-input"
   frankenphp-worker-raw-body-8.6:
     <<: *frankenphp-worker-raw-body
     image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
@@ -287,3 +287,39 @@ services:
       context: servers/roadrunner
       args:
         PHP_IMAGE: php:8.6.0-cli-trixie
+
+  # The targets below raise nginx's limit on a request body from 1 MiB to 8 MiB, so that a body of
+  # 6 MiB reaches PHP-FPM. The second pair also sets enable_post_data_reading to off.
+  nginx-fpm-large-body-8.5: &nginx-fpm-large-body
+    <<: *nginx-fpm
+    volumes:
+      - .:/app:ro
+      - ./servers/nginx-fpm/large-body.conf:/etc/nginx/conf.d/default.conf:ro
+    labels:
+      research.http.server: "nginx with PHP-FPM, `client_max_body_size 8m`"
+      research.http.version: "nginx -v"
+      research.http.cases: "rereading-input"
+  nginx-fpm-large-body-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:nginx-fpm-large-body-8.5"
+    volumes: [".:/app:ro"]
+  nginx-fpm-large-body-8.6: *nginx-fpm-large-body
+  nginx-fpm-large-body-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:nginx-fpm-large-body-8.6"
+    volumes: [".:/app:ro"]
+  nginx-fpm-large-body-raw-body-8.5: &nginx-fpm-large-body-raw-body
+    <<: *nginx-fpm-large-body
+    labels:
+      research.http.server: "nginx with PHP-FPM, `client_max_body_size 8m`, `enable_post_data_reading` off"
+      research.http.version: "nginx -v"
+      research.http.cases: "rereading-input"
+  nginx-fpm-large-body-raw-body-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:nginx-fpm-large-body-raw-body-8.5"
+    volumes: [".:/app:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
+  nginx-fpm-large-body-raw-body-8.6: *nginx-fpm-large-body-raw-body
+  nginx-fpm-large-body-raw-body-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:nginx-fpm-large-body-raw-body-8.6"
+    volumes: [".:/app:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
