@@ -57,6 +57,7 @@ tables.
 | [cookies](cookies/README.md) | Does the `Cookie` header reach PHP as the client sent it on each server, and what does `$_COOKIE` hold by comparison? |
 | [multipart-parts](multipart-parts/README.md) | What do PHP and each server make of the parts of a multipart body, and what does `$_FILES` hold? |
 | [split-cookies](split-cookies/README.md) | When a client sends its cookies over HTTP/2 as separate `cookie` fields, what does each server hand to PHP? |
+| [rereading-input](rereading-input/README.md) | Can a script read `php://input` more than once on each server, by rewinding a handle, by opening a second handle or by seeking, and where does PHP hold the body while the script runs? |
 
 ## HTTP cases
 
@@ -103,22 +104,24 @@ Further targets change a server's configuration, again once per PHP version. The
 here, and the README of such a case says so. The `raw-body` targets change one setting each. It is given on the
 command line for the built-in server and for RoadRunner, and the other five servers load it from
 `servers/php/raw-body.ini`. The `h2` targets change what their server needs to accept HTTP/2 on its cleartext
-port.
+port. The `large-body` targets raise nginx's limit on the size of a request body.
 
 | Service | Server | Setting changed | Cases |
 | --- | --- | --- | --- |
-| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body`, `input-limits` |
-| `nginx-fpm-raw-body-*` | nginx with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
-| `apache-mod-php-raw-body-*` | Apache with mod_php | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
-| `apache-fpm-raw-body-*` | Apache with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
-| `frankenphp-classic-raw-body-*` | FrankenPHP in classic mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
-| `frankenphp-worker-raw-body-*` | FrankenPHP in worker mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits` |
+| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
+| `nginx-fpm-raw-body-*` | nginx with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
+| `apache-mod-php-raw-body-*` | Apache with mod_php | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
+| `apache-fpm-raw-body-*` | Apache with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
+| `frankenphp-classic-raw-body-*` | FrankenPHP in classic mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
+| `frankenphp-worker-raw-body-*` | FrankenPHP in worker mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
 | `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body`, `input-limits`, `multipart-parts` |
 | `nginx-fpm-h2-*` | nginx with PHP-FPM | `http2 on` | `split-cookies` |
 | `apache-fpm-h2-*` | Apache with PHP-FPM | `mod_http2` loaded, `Protocols h2c http/1.1` | `split-cookies` |
 | `apache-mod-php-h2-*` | Apache with mod_php | `mod_http2` enabled, `Protocols h2c http/1.1` | `split-cookies` |
 | `apache-mod-php-h2-no-stack-limit-*` | Apache with mod_php | The same, and `zend.max_allowed_stack_size` -1 | `split-cookies` |
 | `roadrunner-h2-*` | RoadRunner | `http.http2.h2c` on | `split-cookies` |
+| `nginx-fpm-large-body-*` | nginx with PHP-FPM | `client_max_body_size 8m` | `rereading-input` |
+| `nginx-fpm-large-body-raw-body-*` | nginx with PHP-FPM | `client_max_body_size 8m`, `enable_post_data_reading` off | `rereading-input` |
 
 ### How an HTTP case works
 
@@ -187,6 +190,7 @@ was carried over or added. It records agreement only. No case has tested why a p
 | [repeated-parameters](repeated-parameters/README.md) | agree on all 7 requests | agree on all 7 requests |
 | [request-methods](request-methods/README.md) | differ on 3 of 16: `trace`, `lowercase`, `mixed-case` | differ on 1 of 16: `trace` |
 | [request-parse-body](request-parse-body/README.md) | agree on all 11 requests | differ on 1 of 11: `baseline` |
+| [rereading-input](rereading-input/README.md) | differ on 15 of 47: `reread-json-post-6mib`, `reread-json-put-6mib`, `reread-form-post-6mib`, `reread-multipart-put-6mib`, `reread-multipart-post-6mib`, `two-handles-json-post-6mib`, `two-handles-json-put-6mib`, `two-handles-form-post-6mib`, `two-handles-multipart-put-6mib`, `two-handles-multipart-post-6mib`, `seek-json-post-6mib`, `seek-json-put-6mib`, `seek-form-post-6mib`, `seek-multipart-put-6mib`, `seek-multipart-post-6mib` | agree on all 47 requests |
 | [split-cookies](split-cookies/README.md) | differ on 1 of 7: `http1-two` | differ on 1 of 7: `http1-two` |
 
 <!-- /pairs -->
