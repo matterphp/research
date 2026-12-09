@@ -58,6 +58,7 @@ tables.
 | [multipart-parts](multipart-parts/README.md) | What do PHP and each server make of the parts of a multipart body, and what does `$_FILES` hold? |
 | [split-cookies](split-cookies/README.md) | When a client sends its cookies over HTTP/2 as separate `cookie` fields, what does each server hand to PHP? |
 | [rereading-input](rereading-input/README.md) | Can a script read `php://input` more than once on each server, by rewinding a handle, by opening a second handle or by seeking, and where does PHP hold the body while the script runs? |
+| [leftover-uploads](leftover-uploads/README.md) | Does `request_parse_body()` leave uploaded files behind in PHP's temporary directory, and does anything remove them later? |
 
 ## HTTP cases
 
@@ -108,12 +109,12 @@ port. The `large-body` targets raise nginx's limit on the size of a request body
 
 | Service | Server | Setting changed | Cases |
 | --- | --- | --- | --- |
-| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
-| `nginx-fpm-raw-body-*` | nginx with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
-| `apache-mod-php-raw-body-*` | Apache with mod_php | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
-| `apache-fpm-raw-body-*` | Apache with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
-| `frankenphp-classic-raw-body-*` | FrankenPHP in classic mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
-| `frankenphp-worker-raw-body-*` | FrankenPHP in worker mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input` |
+| `php-builtin-raw-body-*` | PHP's built-in server | `enable_post_data_reading` off | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input`, `leftover-uploads` |
+| `nginx-fpm-raw-body-*` | nginx with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input`, `leftover-uploads` |
+| `apache-mod-php-raw-body-*` | Apache with mod_php | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input`, `leftover-uploads` |
+| `apache-fpm-raw-body-*` | Apache with PHP-FPM | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input`, `leftover-uploads` |
+| `frankenphp-classic-raw-body-*` | FrankenPHP in classic mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input`, `leftover-uploads` |
+| `frankenphp-worker-raw-body-*` | FrankenPHP in worker mode | `enable_post_data_reading` off | `form-body-methods`, `request-parse-body`, `input-limits`, `rereading-input`, `leftover-uploads` |
 | `roadrunner-raw-body-*` | RoadRunner | `http.raw_body` on | `parameter-names`, `repeated-parameters`, `form-body-methods`, `request-parse-body`, `input-limits`, `multipart-parts` |
 | `nginx-fpm-h2-*` | nginx with PHP-FPM | `http2 on` | `split-cookies` |
 | `apache-fpm-h2-*` | Apache with PHP-FPM | `mod_http2` loaded, `Protocols h2c http/1.1` | `split-cookies` |
@@ -137,6 +138,8 @@ port. The `large-body` targets raise nginx's limit on the size of a request body
 - A case can send a request more than once to each target, for a request whose result is not the same every
   time. The results then count the sends that gave each result, and `results.json` keeps one full response for
   each distinct result.
+- A case can have the container PHP runs in restarted on every target before a request. The harness then sends
+  that request until it reaches PHP. The `leftover-uploads` case does this.
 - The harness reads until the server closes the connection, or until five seconds pass with nothing received. It
   records the status line and whether PHP ran. A server's own error page, a closed connection and a timeout
   are all results.
@@ -182,6 +185,7 @@ was carried over or added. It records agreement only. No case has tested why a p
 | [cookies](cookies/README.md) | differ on 1 of 15: `two-headers` | agree on all 15 requests |
 | [form-body-methods](form-body-methods/README.md) | agree on all 9 requests | agree on all 9 requests |
 | [input-limits](input-limits/README.md) | differ on 13 of 26: `query-8192`, `query-16384`, `query-32768`, `query-65536`, `query-131072`, `query-262144`, `query-524288`, `query-1048576`, `query-2097152`, `body-form-2mib`, `body-multipart-2mib`, `body-form-9mib`, `body-multipart-9mib` | agree on all 26 requests |
+| [leftover-uploads](leftover-uploads/README.md) | agree on all 17 requests | agree on all 17 requests |
 | [multipart-parts](multipart-parts/README.md) | differ on 4 of 87: `post-large-file`, `post-large-field`, `put-large-file`, `put-large-field` | agree on all 87 requests |
 | [parameter-names](parameter-names/README.md) | agree on all 9 requests | agree on all 9 requests |
 | [parse-str](parse-str/README.md) | agree on all 49 requests | agree on all 49 requests |
