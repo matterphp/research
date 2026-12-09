@@ -22,9 +22,10 @@ const BASELINE = [
  * `show` names headers to look for wherever they could surface, `server` names further
  * `$_SERVER` keys, `globals` names superglobals to list whole, such as `_GET`, and `payload` names
  * further fields of RoadRunner's request context. `times` sends the request that many times to each
- * target, for a request whose result is not the same every time.
+ * target, for a request whose result is not the same every time. `restart` restarts the container
+ * PHP runs in on every target before the request is sent.
  *
- * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int, elide?: array<string, string>}> $requests
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int, restart?: bool, elide?: array<string, string>}> $requests
  */
 function run(string $caseDir, array $requests): void
 {
@@ -42,10 +43,18 @@ function run(string $caseDir, array $requests): void
         $seen    = [];
 
         foreach ($requests as $name => $request) {
-            $raw = raw($request);
+            $raw     = raw($request);
+            $restart = $request['restart'] ?? false;
+
+            // Docker gives a restarted container a new host port, so the targets are read again.
+            if ($restart) {
+                docker('compose', 'restart', ...docker('inspect', '--format', '{{index .Config.Labels "com.docker.compose.service"}}', ...array_column($targets, 'php')));
+
+                $targets = targets($case);
+            }
 
             foreach ($targets as $service => $target) {
-                $result = $name === 'baseline' ? baseline($service, $target, $raw) : send($service, $target['port'], $raw);
+                $result = $name === 'baseline' || $restart ? reached($service, $target, $raw) : send($service, $target['port'], $raw);
 
                 // The probe also leaves its report in a file. The file shows whether PHP ran when the
                 // response did not carry the report back.
@@ -252,21 +261,21 @@ function shorten(mixed $value): mixed
 }
 
 /**
- * Send the baseline request until it reaches PHP, then check that the report the probe leaves in
- * a file can be read.
+ * Send a request until it reaches PHP, then check that the report the probe leaves in a file can
+ * be read. The baseline request is sent this way, and so is the first request after a restart.
  *
  * @param array{port: int, php: string} $target
  *
  * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}
  */
-function baseline(string $service, array $target, string $raw): array
+function reached(string $service, array $target, string $raw): array
 {
     $deadline = microtime(true) + 15;
 
     // A target where the well-formed request does not reach PHP is not up, or not up yet.
     while (($result = send($service, $target['port'], $raw))['report'] === null) {
         if (microtime(true) > $deadline) {
-            throw new RuntimeException("The baseline request did not reach PHP on {$service}.");
+            throw new RuntimeException("The request did not reach PHP on {$service}.");
         }
 
         usleep(250_000);
