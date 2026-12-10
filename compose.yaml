@@ -428,3 +428,13 @@ services:
     image: php:8.6.0-fpm-trixie
     network_mode: "service:apache-fpm-flushpackets-8.6"
     volumes: [".:/app:ro"]
+
+  # The benchmarks under benchmarks/ run in these, one process at a time, with
+  # `docker compose run`. They are not targets, and `docker compose up` does not start them.
+  bench-8.5: &bench
+    image: php:8.5.13-cli-trixie
+    profiles: ["bench"]
+    volumes: [".:/app:ro"]
+  bench-8.6:
+    <<: *bench
+    image: php:8.6.0-cli-trixie
