@@ -323,3 +323,106 @@ services:
     image: php:8.6.0-fpm-trixie
     network_mode: "service:nginx-fpm-large-body-raw-body-8.6"
     volumes: [".:/app:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
+
+  # The targets below set output_buffering to 4096, with servers/php/output-buffering.ini or on the
+  # command line. RoadRunner has none, because the body of a response that the writing-in-pieces
+  # case sends does not pass through PHP's output buffers there.
+  php-builtin-output-buffering-8.5: &php-builtin-output-buffering
+    <<: *php-builtin
+    command: ["php", "-d", "output_buffering=4096", "-S", "0.0.0.0:80", "-t", "/app"]
+    labels:
+      research.http.server: "PHP built-in server, `output_buffering` 4096"
+      research.http.version: "php -r 'echo \"PHP \", PHP_VERSION;'"
+      research.http.cases: "writing-in-pieces"
+  php-builtin-output-buffering-8.6:
+    <<: *php-builtin-output-buffering
+    image: php:8.6.0-cli-trixie
+
+  nginx-fpm-output-buffering-8.5: &nginx-fpm-output-buffering
+    <<: *nginx-fpm
+    labels:
+      research.http.server: "nginx with PHP-FPM, `output_buffering` 4096"
+      research.http.version: "nginx -v"
+      research.http.cases: "writing-in-pieces"
+  nginx-fpm-output-buffering-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:nginx-fpm-output-buffering-8.5"
+    volumes: [".:/app:ro", "./servers/php/output-buffering.ini:/usr/local/etc/php/conf.d/output-buffering.ini:ro"]
+  nginx-fpm-output-buffering-8.6: *nginx-fpm-output-buffering
+  nginx-fpm-output-buffering-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:nginx-fpm-output-buffering-8.6"
+    volumes: [".:/app:ro", "./servers/php/output-buffering.ini:/usr/local/etc/php/conf.d/output-buffering.ini:ro"]
+
+  apache-mod-php-output-buffering-8.5: &apache-mod-php-output-buffering
+    <<: *apache-mod-php
+    volumes: [".:/var/www/html:ro", "./servers/php/output-buffering.ini:/usr/local/etc/php/conf.d/output-buffering.ini:ro"]
+    labels:
+      research.http.server: "Apache with mod_php, `output_buffering` 4096"
+      research.http.version: "apache2 -v"
+      research.http.cases: "writing-in-pieces"
+  apache-mod-php-output-buffering-8.6:
+    <<: *apache-mod-php-output-buffering
+    image: php:8.6.0-apache-trixie
+
+  apache-fpm-output-buffering-8.5: &apache-fpm-output-buffering
+    <<: *apache-fpm
+    labels:
+      research.http.server: "Apache with PHP-FPM, `output_buffering` 4096"
+      research.http.version: "httpd -v"
+      research.http.cases: "writing-in-pieces"
+  apache-fpm-output-buffering-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:apache-fpm-output-buffering-8.5"
+    volumes: [".:/app:ro", "./servers/php/output-buffering.ini:/usr/local/etc/php/conf.d/output-buffering.ini:ro"]
+  apache-fpm-output-buffering-8.6: *apache-fpm-output-buffering
+  apache-fpm-output-buffering-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:apache-fpm-output-buffering-8.6"
+    volumes: [".:/app:ro", "./servers/php/output-buffering.ini:/usr/local/etc/php/conf.d/output-buffering.ini:ro"]
+
+  frankenphp-classic-output-buffering-8.5: &frankenphp-classic-output-buffering
+    <<: *frankenphp-classic
+    volumes: [".:/app:ro", "./servers/php/output-buffering.ini:/usr/local/etc/php/conf.d/output-buffering.ini:ro"]
+    labels:
+      research.http.server: "FrankenPHP, classic mode, `output_buffering` 4096"
+      research.http.version: "frankenphp version"
+      research.http.cases: "writing-in-pieces"
+  frankenphp-classic-output-buffering-8.6:
+    <<: *frankenphp-classic-output-buffering
+    image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
+
+  frankenphp-worker-output-buffering-8.5: &frankenphp-worker-output-buffering
+    <<: *frankenphp-worker
+    volumes: [".:/app:ro", "./servers/php/output-buffering.ini:/usr/local/etc/php/conf.d/output-buffering.ini:ro"]
+    labels:
+      research.http.server: "FrankenPHP, worker mode, `output_buffering` 4096"
+      research.http.version: "frankenphp version"
+      research.http.cases: "writing-in-pieces"
+  frankenphp-worker-output-buffering-8.6:
+    <<: *frankenphp-worker-output-buffering
+    image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
+
+  # The targets below set flushpackets to on for the connection to PHP-FPM, with
+  # servers/apache-fpm/flushpackets.conf.
+  apache-fpm-flushpackets-8.5: &apache-fpm-flushpackets
+    <<: *apache-fpm
+    command:
+      - httpd-foreground
+      - -c
+      - Include /app/servers/apache-fpm/research.conf
+      - -c
+      - Include /app/servers/apache-fpm/flushpackets.conf
+    labels:
+      research.http.server: "Apache with PHP-FPM, `flushpackets=on`"
+      research.http.version: "httpd -v"
+      research.http.cases: "writing-in-pieces"
+  apache-fpm-flushpackets-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:apache-fpm-flushpackets-8.5"
+    volumes: [".:/app:ro"]
+  apache-fpm-flushpackets-8.6: *apache-fpm-flushpackets
+  apache-fpm-flushpackets-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:apache-fpm-flushpackets-8.6"
+    volumes: [".:/app:ro"]
