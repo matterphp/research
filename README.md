@@ -29,7 +29,8 @@ case again replaces its results, and git keeps the history.
 ## Running a case
 
 The host needs Docker with Compose, and PHP 8.5 or later. The `split-cookies` case also needs PHP's curl
-extension, built against a libcurl that speaks HTTP/2.
+extension, built against a libcurl that speaks HTTP/2. The `writing-in-pieces` case takes about fifteen minutes,
+and while it runs each container PHP runs in holds a file of 200 MiB.
 
 ```
 docker compose up -d --build
@@ -59,6 +60,7 @@ tables.
 | [split-cookies](split-cookies/README.md) | When a client sends its cookies over HTTP/2 as separate `cookie` fields, what does each server hand to PHP? |
 | [rereading-input](rereading-input/README.md) | Can a script read `php://input` more than once on each server, by rewinding a handle, by opening a second handle or by seeking, and where does PHP hold the body while the script runs? |
 | [leftover-uploads](leftover-uploads/README.md) | Does `request_parse_body()` leave uploaded files behind in PHP's temporary directory, and does anything remove them later? |
+| [writing-in-pieces](writing-in-pieces/README.md) | When PHP writes a large response in pieces, how much memory does it use on each server, how is the response framed, and do the pieces reach the client as they are written? |
 
 ## HTTP cases
 
@@ -99,13 +101,17 @@ RoadRunner does not fill PHP's superglobals. It hands each request to a worker a
 context and a body, and the context is a protobuf message. The worker in `servers/roadrunner/` reports the
 context twice: as the bytes that arrived, base64 encoded, and as the fields those bytes decode to under
 RoadRunner's own message definition. No request object is built from it. The worker needs two packages to do
-this, pinned in `servers/roadrunner/composer.lock`.
+this, pinned in `servers/roadrunner/composer.lock`. The worker sends a probe's output as the response body once
+the probe returns. It also gives a probe a function that sends one part of a body while the probe runs.
 
 Further targets change a server's configuration, again once per PHP version. They run only in the cases named
 here, and the README of such a case says so. The `raw-body` targets change one setting each. It is given on the
 command line for the built-in server and for RoadRunner, and the other five servers load it from
 `servers/php/raw-body.ini`. The `h2` targets change what their server needs to accept HTTP/2 on its cleartext
-port. The `large-body` targets raise nginx's limit on the size of a request body.
+port. The `large-body` targets raise nginx's limit on the size of a request body. The `output-buffering`
+targets set `output_buffering` to 4096, on the command line for the built-in server and from
+`servers/php/output-buffering.ini` for the other five. The `flushpackets` targets set `flushpackets=on` on
+Apache's connection to PHP-FPM, with `servers/apache-fpm/flushpackets.conf`.
 
 | Service | Server | Setting changed | Cases |
 | --- | --- | --- | --- |
@@ -123,6 +129,13 @@ port. The `large-body` targets raise nginx's limit on the size of a request body
 | `roadrunner-h2-*` | RoadRunner | `http.http2.h2c` on | `split-cookies` |
 | `nginx-fpm-large-body-*` | nginx with PHP-FPM | `client_max_body_size 8m` | `rereading-input` |
 | `nginx-fpm-large-body-raw-body-*` | nginx with PHP-FPM | `client_max_body_size 8m`, `enable_post_data_reading` off | `rereading-input` |
+| `php-builtin-output-buffering-*` | PHP's built-in server | `output_buffering` 4096 | `writing-in-pieces` |
+| `nginx-fpm-output-buffering-*` | nginx with PHP-FPM | `output_buffering` 4096 | `writing-in-pieces` |
+| `apache-mod-php-output-buffering-*` | Apache with mod_php | `output_buffering` 4096 | `writing-in-pieces` |
+| `apache-fpm-output-buffering-*` | Apache with PHP-FPM | `output_buffering` 4096 | `writing-in-pieces` |
+| `frankenphp-classic-output-buffering-*` | FrankenPHP in classic mode | `output_buffering` 4096 | `writing-in-pieces` |
+| `frankenphp-worker-output-buffering-*` | FrankenPHP in worker mode | `output_buffering` 4096 | `writing-in-pieces` |
+| `apache-fpm-flushpackets-*` | Apache with PHP-FPM | `flushpackets=on` | `writing-in-pieces` |
 
 ### How an HTTP case works
 
@@ -140,6 +153,11 @@ port. The `large-body` targets raise nginx's limit on the size of a request body
   each distinct result.
 - A case can have the container PHP runs in restarted on every target before a request. The harness then sends
   that request until it reaches PHP. The `leftover-uploads` case does this.
+- A case can have a response read as it arrives, where the response is a body the probe writes and not the
+    probe's report. The harness keeps such a body only when it is 4,096 bytes or less. It records how the
+  response framed the body, and the body's length and SHA-1, and it reads the probe's report from the file the
+  probe leaves. A case can also have the harness record when the body's bytes arrived, and wait before the
+  first read. The `writing-in-pieces` case does both.
 - The harness reads until the server closes the connection, or until five seconds pass with nothing received. It
   records the status line and whether PHP ran. A server's own error page, a closed connection and a timeout
   are all results.
@@ -196,6 +214,7 @@ was carried over or added. It records agreement only. No case has tested why a p
 | [request-parse-body](request-parse-body/README.md) | agree on all 11 requests | differ on 1 of 11: `baseline` |
 | [rereading-input](rereading-input/README.md) | differ on 15 of 47: `reread-json-post-6mib`, `reread-json-put-6mib`, `reread-form-post-6mib`, `reread-multipart-put-6mib`, `reread-multipart-post-6mib`, `two-handles-json-post-6mib`, `two-handles-json-put-6mib`, `two-handles-form-post-6mib`, `two-handles-multipart-put-6mib`, `two-handles-multipart-post-6mib`, `seek-json-post-6mib`, `seek-json-put-6mib`, `seek-form-post-6mib`, `seek-multipart-put-6mib`, `seek-multipart-post-6mib` | agree on all 47 requests |
 | [split-cookies](split-cookies/README.md) | differ on 1 of 7: `http1-two` | differ on 1 of 7: `http1-two` |
+| [writing-in-pieces](writing-in-pieces/README.md) | differ on 4 of 18: `generator-length`, `file-length`, `events-flush-no-buffers-accel`, `paused` | differ on 8 of 18: `generator-length`, `file-length`, `buffered`, `one-string`, `events`, `events-flush`, `events-flush-no-buffers`, `events-flush-no-buffers-accel` |
 
 <!-- /pairs -->
 
