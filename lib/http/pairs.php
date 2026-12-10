@@ -8,8 +8,8 @@ declare(strict_types=1);
 // A pair agrees on a request when both targets gave the same row in the case's results table, on
 // both PHP versions. The name of a temporary file is left out, since it is new for each upload.
 
-use function Matter\Research\Http\fill;
-use function Matter\Research\Http\table;
+use function Matter\Research\fill;
+use function Matter\Research\table;
 
 require __DIR__ . '/harness.php';
 
@@ -36,10 +36,10 @@ $gave = static function (array $response): array {
     return $results;
 };
 
-foreach (glob($root . '/*/results.json') ?: [] as $file) {
+foreach (glob($root . '/http/*/results.json') ?: [] as $file) {
     $case   = basename(dirname($file));
     $record = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-    $row    = ["[{$case}](" . $case . '/README.md)'];
+    $row    = ["[{$case}](http/{$case}/README.md)"];
 
     foreach (PAIRS as [$first, $second]) {
         $differ = [];

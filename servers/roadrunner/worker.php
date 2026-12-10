@@ -76,9 +76,9 @@ while (($payload = $worker->waitPayload()) !== null) {
     $body    = '';
     $headers = null;
 
-    if (preg_match('~^/[a-z0-9-]+/probe\.php$~', $path) === 1 && is_file('/app' . $path)) {
+    if (preg_match('~^/[a-z0-9-]+/probe\.php$~', $path) === 1 && is_file('/app/http' . $path)) {
         ob_start();
-        require '/app' . $path;
+        require '/app/http' . $path;
         $body   = (string) ob_get_clean();
         $status = 200;
     }

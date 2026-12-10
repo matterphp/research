@@ -12,13 +12,13 @@ $handler = static function () use (&$handled): void {
 
     $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 
-    if (preg_match('~^/[a-z0-9-]+/probe\.php$~', $path) !== 1 || ! is_file('/app' . $path)) {
+    if (preg_match('~^/[a-z0-9-]+/probe\.php$~', $path) !== 1 || ! is_file('/app/http' . $path)) {
         http_response_code(404);
 
         return;
     }
 
-    require '/app' . $path;
+    require '/app/http' . $path;
 };
 
 while (frankenphp_handle_request($handler)) {

@@ -8,8 +8,10 @@
 # cases it runs in. Every other case leaves it out.
 #
 # Every target listens for cleartext HTTP on container port 80. Docker assigns the host port, and
-# the harness reads it from the running container. The repository is mounted read-only in every
-# container, so a case's probe is reachable at /<case>/probe.php on every server.
+# the harness reads it from the running container. Each server's document root is the http
+# directory, so a case's probe is reachable at /<case>/probe.php on every server. The repository
+# is mounted read-only in every container but those of Apache with mod_php. They mount the http
+# and lib directories alone, since their image fixes the document root.
 #
 # A PHP-FPM container shares the network namespace of its web server, so the web server reaches
 # it at 127.0.0.1:9000 whatever the PHP version.
@@ -17,7 +19,7 @@
 services:
   php-builtin-8.5: &php-builtin
     image: php:8.5.13-cli-trixie
-    command: ["php", "-S", "0.0.0.0:80", "-t", "/app"]
+    command: ["php", "-S", "0.0.0.0:80", "-t", "/app/http"]
     volumes: [".:/app:ro"]
     ports: ["127.0.0.1::80"]
     labels:
@@ -28,7 +30,7 @@ services:
     image: php:8.6.0-cli-trixie
   php-builtin-raw-body-8.5: &php-builtin-raw-body
     <<: *php-builtin
-    command: ["php", "-d", "enable_post_data_reading=0", "-S", "0.0.0.0:80", "-t", "/app"]
+    command: ["php", "-d", "enable_post_data_reading=0", "-S", "0.0.0.0:80", "-t", "/app/http"]
     labels:
       research.http.server: "PHP built-in server, `enable_post_data_reading` off"
       research.http.version: "php -r 'echo \"PHP \", PHP_VERSION;'"
@@ -58,7 +60,7 @@ services:
 
   apache-mod-php-8.5: &apache-mod-php
     image: php:8.5.13-apache-trixie
-    volumes: [".:/var/www/html:ro"]
+    volumes: ["./http:/var/www/html:ro", "./lib:/var/www/lib:ro"]
     ports: ["127.0.0.1::80"]
     labels:
       research.http.server: "Apache with mod_php"
@@ -158,7 +160,7 @@ services:
 
   apache-mod-php-raw-body-8.5: &apache-mod-php-raw-body
     <<: *apache-mod-php
-    volumes: [".:/var/www/html:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
+    volumes: ["./http:/var/www/html:ro", "./lib:/var/www/lib:ro", "./servers/php/raw-body.ini:/usr/local/etc/php/conf.d/raw-body.ini:ro"]
     labels:
       research.http.server: "Apache with mod_php, `enable_post_data_reading` off"
       research.http.version: "apache2 -v"
@@ -329,7 +331,7 @@ services:
   # case sends does not pass through PHP's output buffers there.
   php-builtin-output-buffering-8.5: &php-builtin-output-buffering
     <<: *php-builtin
-    command: ["php", "-d", "output_buffering=4096", "-S", "0.0.0.0:80", "-t", "/app"]
+    command: ["php", "-d", "output_buffering=4096", "-S", "0.0.0.0:80", "-t", "/app/http"]
     labels:
       research.http.server: "PHP built-in server, `output_buffering` 4096"
       research.http.version: "php -r 'echo \"PHP \", PHP_VERSION;'"
@@ -356,7 +358,7 @@ services:
 
   apache-mod-php-output-buffering-8.5: &apache-mod-php-output-buffering
     <<: *apache-mod-php
-    volumes: [".:/var/www/html:ro", "./servers/php/output-buffering.ini:/usr/local/etc/php/conf.d/output-buffering.ini:ro"]
+    volumes: ["./http:/var/www/html:ro", "./lib:/var/www/lib:ro", "./servers/php/output-buffering.ini:/usr/local/etc/php/conf.d/output-buffering.ini:ro"]
     labels:
       research.http.server: "Apache with mod_php, `output_buffering` 4096"
       research.http.version: "apache2 -v"

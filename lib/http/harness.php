@@ -6,6 +6,13 @@ namespace Matter\Research\Http;
 
 use RuntimeException;
 
+use function Matter\Research\code;
+use function Matter\Research\docker;
+use function Matter\Research\fill;
+use function Matter\Research\table;
+
+require_once __DIR__ . '/../shared.php';
+
 const TIMEOUT = 5;
 
 const BASELINE = [
@@ -182,30 +189,6 @@ function targets(string $case): array
     ksort($targets);
 
     return $targets;
-}
-
-/**
- * Run a docker command from the repository root.
- *
- * @return list<string> the lines the command printed
- */
-function docker(string ...$arguments): array
-{
-    $command = 'docker ' . implode(' ', array_map(escapeshellarg(...), $arguments));
-    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, dirname(__DIR__, 2));
-
-    if ($process === false) {
-        throw new RuntimeException("Could not start: {$command}");
-    }
-
-    $output  = stream_get_contents($pipes[1]);
-    $errors  = stream_get_contents($pipes[2]);
-
-    if (proc_close($process) !== 0) {
-        throw new RuntimeException("Failed: {$command}\n{$errors}");
-    }
-
-    return array_values(array_filter(explode("\n", trim((string) $output)), static fn (string $line): bool => $line !== ''));
 }
 
 /**
@@ -884,7 +867,7 @@ function method(array $requests): string
  */
 function results(string $case, string $date, array $targets, array $requests, array $results): string
 {
-    $out = ["Run on {$date} with `php {$case}/test.php`. Every report is in [results.json](results.json) in full."];
+    $out = ["Run on {$date} with `php http/{$case}/test.php`. Every report is in [results.json](results.json) in full."];
 
     if (($client = client($requests)) !== null) {
         $out[0] .= " The HTTP/2 requests were sent with {$client}.";
@@ -1120,40 +1103,4 @@ function pairs(array $pairs): string
         static fn (array $pair): string => code($pair[0]) . ' = ' . code((string) json_encode($pair[1], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)),
         $pairs,
     ));
-}
-
-function code(string $text): string
-{
-    return '`' . str_replace('|', '\|', $text) . '`';
-}
-
-/**
- * @param list<string>       $headings
- * @param list<list<string>> $rows
- */
-function table(array $headings, array $rows): string
-{
-    $line = static fn (array $cells): string => '| ' . implode(' | ', $cells) . ' |';
-
-    return implode("\n", [$line($headings), $line(array_fill(0, count($headings), '---')), ...array_map($line, $rows)]);
-}
-
-/**
- * Replace what lies between `<!-- region -->` and `<!-- /region -->`.
- */
-function fill(string $document, string $region, string $content): string
-{
-    $filled = preg_replace_callback(
-        "~(<!-- {$region} -->).*?(<!-- /{$region} -->)~s",
-        static fn (array $match): string => "{$match[1]}\n\n{$content}\n\n{$match[2]}",
-        $document,
-        1,
-        $count,
-    );
-
-    if ($count !== 1) {
-        fwrite(STDERR, "README.md has no <!-- {$region} --> region. The results are in results.json only.\n");
-    }
-
-    return (string) $filled;
 }
