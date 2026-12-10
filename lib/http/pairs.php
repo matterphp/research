@@ -25,7 +25,7 @@ $rows = [];
 $gave = static function (array $response): array {
     $results = array_map(
         static fn (array $result): string => (string) preg_replace('~/tmp/php\w+~', '', (string) json_encode(
-            [$result['status'], $result['rest'] !== '', $result['ended'], $result['from'] !== null, $result['handed']],
+            [$result['status'], $result['rest'] !== '', $result['ended'], $result['from'] !== null, $result['handed'], $result['shown'] ?? null],
             JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES,
         )),
         array_column($response['variants'] ?? [['result' => $response]], 'result'),

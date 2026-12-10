@@ -25,7 +25,12 @@ const BASELINE = [
  * target, for a request whose result is not the same every time. `restart` restarts the container
  * PHP runs in on every target before the request is sent.
  *
- * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int, restart?: bool, elide?: array<string, string>}> $requests
+ * `stream` is for a request whose response is a body the probe writes and not the probe's report.
+ * The body is read as it arrives and is not kept, and the report is read from the file the probe
+ * leaves. `stream` is `digest` or `arrivals`, and `arrivals` also records when the body's bytes
+ * arrived. `pause` waits that many seconds between writing such a request and the first read.
+ *
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int, restart?: bool, stream?: 'digest'|'arrivals', pause?: int, elide?: array<string, string>}> $requests
  */
 function run(string $caseDir, array $requests): void
 {
@@ -54,7 +59,11 @@ function run(string $caseDir, array $requests): void
             }
 
             foreach ($targets as $service => $target) {
-                $result = $name === 'baseline' || $restart ? reached($service, $target, $raw) : send($service, $target['port'], $raw);
+                $result = match (true) {
+                    $name === 'baseline' || $restart => reached($service, $target, $raw),
+                    isset($request['stream'])        => stream($service, $target, $raw, $request['stream'] === 'arrivals', $request['pause'] ?? 0),
+                    default                          => send($service, $target['port'], $raw),
+                };
 
                 // The probe also leaves its report in a file. The file shows whether PHP ran when the
                 // response did not carry the report back.
@@ -201,9 +210,10 @@ function docker(string ...$arguments): array
 
 /**
  * A result as `results.json` holds it. `handed` holds the fields that the results table lists
- * for it, so that results can be compared without the case's request list.
+ * for it, so that results can be compared without the case's request list. For a response read
+ * as it arrived, `shown` holds the table's account of it, in which each time is a whole second.
  *
- * @param array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string, variants?: list<array{times: int, result: array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}}>} $result
+ * @param array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string, received?: array{framing: string, complete: bool, bytes: int, sha1: string, arrivals?: list<array{float, int}>, paused?: array{seconds: int, finished: bool}}, variants?: list<array{times: int, result: array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}}>} $result
  * @param array{body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>} $request
  *
  * @return array<string, mixed>
@@ -216,7 +226,7 @@ function recorded(array $result, array $request): array
         $result['variants'][$index]['result'] = $handed($variant['result']);
     }
 
-    return $handed($result);
+    return $handed($result) + (isset($result['received']) ? ['shown' => outcome($result)] : []);
 }
 
 /**
@@ -326,18 +336,7 @@ function send(string $service, int $port, string $raw, int $tries = 4): array
         return answer($response, $ended) + ['sent' => $sent];
     }
 
-    $deadline = microtime(true) + 15;
-
-    while (($socket = @stream_socket_client("tcp://127.0.0.1:{$port}", timeout: 2)) === false) {
-        if (microtime(true) > $deadline) {
-            throw new RuntimeException("Service {$service} is unreachable on port {$port}.");
-        }
-
-        usleep(250_000);
-    }
-
-    stream_set_timeout($socket, TIMEOUT);
-
+    $socket   = connect($service, $port);
     $response = '';
     $ended    = 'closed';
 
@@ -372,6 +371,191 @@ function send(string $service, int $port, string $raw, int $tries = 4): array
     }
 
     return answer($response, $ended);
+}
+
+/**
+ * A socket to a target, which gives up on a read after `TIMEOUT` seconds.
+ *
+ * @return resource
+ */
+function connect(string $service, int $port)
+{
+    $deadline = microtime(true) + 15;
+
+    while (($socket = @stream_socket_client("tcp://127.0.0.1:{$port}", timeout: 2)) === false) {
+        if (microtime(true) > $deadline) {
+            throw new RuntimeException("Service {$service} is unreachable on port {$port}.");
+        }
+
+        usleep(250_000);
+    }
+
+    stream_set_timeout($socket, TIMEOUT);
+
+    return $socket;
+}
+
+/**
+ * Send a request and read the response as it arrives, without keeping a body over 4,096 bytes.
+ * The body is taken out of its chunks, and what is recorded of it is under `received`: how the
+ * response framed it, whether it reached the end that framing gives it, its length, its SHA-1,
+ * its last 256 bytes, which is where an error message would be, and how long it took. With
+ * `$timed`, `arrivals` holds the time of each read that carried some of the body, in seconds
+ * since the request was written, and the bytes of the body it carried.
+ *
+ * `body` holds the body itself when it is 4,096 bytes or less, and is cut as `shorten()` cuts a
+ * string when it is longer.
+ *
+ * With `$pause`, nothing is read for that many seconds after the request is written. `paused`
+ * then holds whether the probe left its report in that time, which it does once it has written
+ * the whole body.
+ *
+ * @param array{port: int, php: string} $target
+ *
+ * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: null, from: null, received: array{framing: string, complete: bool, bytes: int, sha1: string, tail: string, seconds: float, arrivals?: list<array{float, int}>, paused?: array{seconds: int, finished: bool}}}
+ */
+function stream(string $service, array $target, string $raw, bool $timed, int $pause = 0): array
+{
+    $before = $pause > 0 ? left($target['php'])['id'] ?? null : null;
+    $socket = connect($service, $target['port']);
+
+    fwrite($socket, $raw);
+
+    $start  = microtime(true);
+    $paused = [];
+
+    if ($pause > 0) {
+        sleep($pause);
+
+        $paused = ['paused' => ['seconds' => $pause, 'finished' => (left($target['php'])['id'] ?? null) !== $before]];
+    }
+
+    $ended    = 'closed';
+    $head     = null;
+    $unread   = '';
+    $framing  = 'neither';
+    $left     = 0;
+    $complete = false;
+    $sha1     = hash_init('sha1');
+    $bytes    = 0;
+    $first    = '';
+    $tail     = '';
+    $rest     = '';
+    $arrivals = [];
+
+    while (! feof($socket)) {
+        $unread .= (string) fread($socket, 65536);
+
+        if (stream_get_meta_data($socket)['timed_out']) {
+            $ended = 'timeout';
+
+            break;
+        }
+
+        if ($head === null) {
+            if (! str_contains($unread, "\r\n\r\n")) {
+                continue;
+            }
+
+            [$head, $unread] = explode("\r\n\r\n", $unread, 2);
+
+            if (preg_match('~^transfer-encoding:.*chunked~mi', $head) === 1) {
+                $framing = 'chunked';
+            } elseif (preg_match('~^content-length:\s*(\d+)~mi', $head, $match) === 1) {
+                $framing  = 'length';
+                $left     = (int) $match[1];
+                $complete = $left === 0;
+            }
+        }
+
+        $body = '';
+
+        if ($complete) {
+            $rest  .= $unread;
+            $unread = '';
+        } elseif ($framing === 'chunked') {
+            [$body, $unread, $left, $complete] = unchunk($unread, $left);
+        } else {
+            $body     = $framing === 'length' ? substr($unread, 0, $left) : $unread;
+            $rest     = substr($unread, strlen($body));
+            $unread   = '';
+            $left    -= strlen($body);
+            $complete = $framing === 'length' && $left === 0;
+        }
+
+        if ($body === '') {
+            continue;
+        }
+
+        hash_update($sha1, $body);
+
+        $first .= substr($body, 0, 4097 - strlen($first));
+        $tail   = substr($tail . $body, -256);
+        $bytes += strlen($body);
+
+        if ($timed) {
+            $arrivals[] = [round(microtime(true) - $start, 3), strlen($body)];
+        }
+    }
+
+    fclose($socket);
+
+    return [
+        'ended'    => $ended,
+        'status'   => $head === null ? null : explode("\r\n", $head)[0],
+        'head'     => (string) $head,
+        'body'     => $head === null ? $unread : ($bytes > 4096 ? substr($first, 0, 64) . "[cut, {$bytes} bytes in all]" : $first),
+        // After the last chunk, the line end that closes a chunked body is not kept.
+        'rest'     => substr((string) preg_replace('~^\r\n~', '', $framing === 'chunked' ? $rest . $unread : $rest), 0, 4096),
+        'report'   => null,
+        'from'     => null,
+        'received' => [
+            'framing'  => $framing,
+            'complete' => $complete || ($framing === 'neither' && $head !== null && $ended === 'closed'),
+            'bytes'    => $bytes,
+            'sha1'     => hash_final($sha1),
+            'tail'     => $tail,
+            'seconds'  => round(microtime(true) - $start, 3),
+        ] + ($timed ? ['arrivals' => $arrivals] : []) + $paused,
+    ];
+}
+
+/**
+ * Take the body out of what has arrived of a chunked body. `$left` is how much of the current
+ * chunk had not arrived before.
+ *
+ * @return array{string, string, int, bool} the bytes of the body, the bytes that wait for the next read, how much of the current chunk has still not arrived, and whether the last chunk has arrived
+ */
+function unchunk(string $unread, int $left): array
+{
+    $body     = '';
+    $at       = 0;
+    $complete = false;
+
+    // Each pass reads one chunk's size line, or takes what has arrived of that chunk. A size line
+    // follows the line end that closes the chunk before it.
+    while (! $complete && ($left > 0 || preg_match('~\G(?:\r\n)?([0-9a-f]+)[^\r\n]*\r\n~i', $unread, $match, 0, $at) === 1)) {
+        if ($left === 0) {
+            $at      += strlen($match[0]);
+            $left     = (int) hexdec($match[1]);
+            $complete = $left === 0;
+
+            continue;
+        }
+
+        $piece = substr($unread, $at, $left);
+
+        if ($piece === '') {
+            break;
+        }
+
+        $body .= $piece;
+        $at   += strlen($piece);
+        $left -= strlen($piece);
+    }
+
+    // Bytes that stop short of a whole size line wait for the next read.
+    return [$body, substr($unread, $at), $left, $complete];
 }
 
 /**
@@ -813,10 +997,16 @@ function results(string $case, string $date, array $targets, array $requests, ar
 }
 
 /**
- * @param array{ended: string, status: ?string, body: string, rest: string, report?: ?array<string, mixed>} $result
+ * @param array{ended: string, status: ?string, head?: string, body: string, rest: string, report?: ?array<string, mixed>, received?: array{framing: string, complete: bool, bytes: int, sha1: string, arrivals?: list<array{float, int}>, paused?: array{seconds: int, finished: bool}}} $result
  */
 function outcome(array $result): string
 {
+    if ($result['status'] !== null && isset($result['received'])) {
+        return streamed($result['status'], $result['head'] ?? '', $result['body'], $result['received'])
+            . (str_starts_with($result['rest'], 'HTTP/') ? '<br>then ' . code(explode("\r\n", $result['rest'])[0]) : '')
+            . ($result['ended'] === 'timeout' ? '<br>connection left open' : '');
+    }
+
     if ($result['status'] === null) {
         return match (true) {
             $result['body'] !== ''         => 'not HTTP: ' . code(substr($result['body'], 0, 60)),
@@ -834,10 +1024,53 @@ function outcome(array $result): string
 }
 
 /**
+ * A response whose body was read as it arrived, one line for each of these: the status line, how
+ * the body was framed, the body, when it arrived, and what a pause before the first read found.
+ * The framing line ends in `cut off` when the body stopped short of its length or of its last
+ * chunk.
+ *
+ * A body of 4,096 bytes or less is quoted without its HTML tags and cut at 200 characters, and a
+ * longer one is given as its SHA-1. Each time of arrival is to the nearest second after the
+ * request was written.
+ *
+ * @param array{framing: string, complete: bool, bytes: int, sha1: string, arrivals?: list<array{float, int}>, paused?: array{seconds: int, finished: bool}} $received
+ */
+function streamed(string $status, string $head, string $body, array $received): string
+{
+    $lines = [code($status), match ($received['framing']) {
+        'chunked' => 'chunked',
+        'length'  => code(preg_match('~^content-length:.*~mi', $head, $match) === 1 ? trim($match[0]) : ''),
+        default   => 'no `Content-Length`, not chunked',
+    } . ($received['complete'] ? '' : ', cut off')];
+
+    $lines[] = match (true) {
+        $received['bytes'] === 0   => 'no body',
+        $received['bytes'] <= 4096 => "{$received['bytes']} bytes, " . code(substr(trim((string) preg_replace('~\s+~', ' ', strip_tags($body))), 0, 200)),
+        default                    => "{$received['bytes']} bytes, SHA-1 " . code($received['sha1']),
+    };
+
+    $seconds = [];
+
+    foreach ($received['arrivals'] ?? [] as [$at, $bytes]) {
+        $seconds[(int) round($at)] = ($seconds[(int) round($at)] ?? 0) + $bytes;
+    }
+
+    if ($seconds !== []) {
+        $lines[] = 'arrived as ' . implode(', ', array_map(static fn (int $bytes, int $at): string => "{$bytes} bytes at {$at} s", $seconds, array_keys($seconds)));
+    }
+
+    if (isset($received['paused'])) {
+        $lines[] = "after {$received['paused']['seconds']} s with nothing read, PHP " . ($received['paused']['finished'] ? 'had written the whole body' : 'had not written the whole body');
+    }
+
+    return implode('<br>', $lines);
+}
+
+/**
  * The cells of a results table that one result fills: the response, whether PHP ran, and what
  * PHP was handed.
  *
- * @param array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string} $result
+ * @param array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string, received?: array{framing: string, complete: bool, bytes: int, sha1: string, arrivals?: list<array{float, int}>, paused?: array{seconds: int, finished: bool}}} $result
  * @param array{body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>} $request
  *
  * @return array{string, string, string}
@@ -850,7 +1083,7 @@ function cells(array $result, array $request): array
         outcome($result),
         match ($result['from']) {
             'response' => 'yes',
-            'file'     => 'yes, though the response did not carry the report',
+            'file'     => isset($result['received']) ? 'yes' : 'yes, though the response did not carry the report',
             default    => 'no',
         },
         match (true) {
