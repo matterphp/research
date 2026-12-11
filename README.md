@@ -34,7 +34,8 @@ case again replaces its results, and git keeps the history.
 
 The host needs Docker with Compose, and PHP 8.5 or later. The `split-cookies` case also needs PHP's curl
 extension, built against a libcurl that speaks HTTP/2. The `writing-in-pieces` case takes about fifteen minutes,
-and while it runs each container PHP runs in holds a file of 200 MiB.
+and while it runs each container PHP runs in holds a file of 200 MiB. Bringing the services up needs a Docker
+that can give a network IPv6, for the targets of the `client-address` case.
 
 ```
 docker compose up -d --build
@@ -68,6 +69,7 @@ it without `http/`.
 | [rereading-input](http/rereading-input/README.md) | Can a script read `php://input` more than once on each server, by rewinding a handle, by opening a second handle or by seeking, and where does PHP hold the body while the script runs? |
 | [leftover-uploads](http/leftover-uploads/README.md) | Does `request_parse_body()` leave uploaded files behind in PHP's temporary directory, and does anything remove them later? |
 | [writing-in-pieces](http/writing-in-pieces/README.md) | When PHP writes a large response in pieces, how much memory does it use on each server, how is the response framed, and do the pieces reach the client as they are written? |
+| [client-address](http/client-address/README.md) | What does each server hand PHP as the client's address and port, for a connection over IPv4, over IPv6 and over a Unix socket? |
 
 ## HTTP cases
 
@@ -81,6 +83,7 @@ http/              the cases
 lib/shared.php     runs Docker and writes a README's tables, for the cases and the benchmarks
 lib/http/
   harness.php      finds the running targets, sends the requests, writes the results
+  client.php       sends a request from inside a target's container
   probe.php        reports everything PHP was handed for a request, as JSON
   check.php        checks the harness's own parsing
   pairs.php        compares two pairs of targets across every case
@@ -116,14 +119,19 @@ RoadRunner's own message definition. No request object is built from it. The wor
 this, pinned in `servers/roadrunner/composer.lock`. The worker sends a probe's output as the response body once
 the probe returns. It also gives a probe a function that sends one part of a body while the probe runs.
 
-Further targets change a server's configuration, again once per PHP version. They run only in the cases named
-here, and the README of such a case says so. The `raw-body` targets change one setting each. It is given on the
-command line for the built-in server and for RoadRunner, and the other five servers load it from
+Further targets change a server's configuration or its network, again once per PHP version. They run only in the
+cases named here, and the README of such a case says so. The `raw-body` targets change one setting each. It is
+given on the command line for the built-in server and for RoadRunner, and the other five servers load it from
 `servers/php/raw-body.ini`. The `h2` targets change what their server needs to accept HTTP/2 on its cleartext
-port. The `large-body` targets raise nginx's limit on the size of a request body. The `output-buffering`
-targets set `output_buffering` to 4096, on the command line for the built-in server and from
+port. The `large-body` targets raise nginx's limit on the size of a request body. The `output-buffering` targets
+set `output_buffering` to 4096, on the command line for the built-in server and from
 `servers/php/output-buffering.ini` for the other five. The `flushpackets` targets set `flushpackets=on` on
 Apache's connection to PHP-FPM, with `servers/apache-fpm/flushpackets.conf`.
+
+The last ten rows of the table are the targets of the `client-address` case. They are on a second Docker
+network, `ipv6`, which has IPv6. The network every other target is on has none. Each of the ten also listens on
+IPv6 and on a Unix socket at `/run/research/http.sock`, where its server can and does not already. The
+`unix-fpm` targets also have PHP-FPM listen on a Unix socket, with `servers/php/fpm-unix.conf`.
 
 | Service | Server | Setting changed | Cases |
 | --- | --- | --- | --- |
@@ -148,11 +156,22 @@ Apache's connection to PHP-FPM, with `servers/apache-fpm/flushpackets.conf`.
 | `frankenphp-classic-output-buffering-*` | FrankenPHP in classic mode | `output_buffering` 4096 | `writing-in-pieces` |
 | `frankenphp-worker-output-buffering-*` | FrankenPHP in worker mode | `output_buffering` 4096 | `writing-in-pieces` |
 | `apache-fpm-flushpackets-*` | Apache with PHP-FPM | `flushpackets=on` | `writing-in-pieces` |
+| `php-builtin-ipv6-*` | PHP's built-in server | Started on `[::]:80` | `client-address` |
+| `nginx-fpm-listeners-*` | nginx with PHP-FPM | `listen [::]:80` and `listen unix:` added | `client-address` |
+| `nginx-fpm-unix-fpm-*` | nginx with PHP-FPM | The same, and PHP-FPM on a Unix socket | `client-address` |
+| `apache-mod-php-ipv6-*` | Apache with mod_php | The network alone | `client-address` |
+| `apache-fpm-ipv6-*` | Apache with PHP-FPM | The network alone | `client-address` |
+| `apache-fpm-unix-fpm-*` | Apache with PHP-FPM | PHP-FPM on a Unix socket | `client-address` |
+| `frankenphp-classic-unix-*` | FrankenPHP in classic mode | The site a second time, bound to a Unix socket | `client-address` |
+| `frankenphp-worker-unix-*` | FrankenPHP in worker mode | The site a second time, bound to a Unix socket | `client-address` |
+| `roadrunner-ipv6-*` | RoadRunner | `http.address` is `[::]:80` | `client-address` |
+| `roadrunner-unix-*` | RoadRunner | `http.address` is a Unix socket | `client-address` |
 
 ### How an HTTP case works
 
 - `test.php` lists the case's requests as raw lines. The harness joins them with CRLF and writes the bytes to a
-  TCP socket. No HTTP client is involved, so a malformed request arrives as written.
+  socket, which is a TCP socket on the host unless the request names an address. No HTTP client is involved, so
+  a malformed request arrives as written.
 - A request whose first line ends in `HTTP/2` is the exception. libcurl sends it over HTTP/2 in cleartext,
   through PHP's curl extension, with the `Host` line as `:authority` and each other line after the first as
   one header field. libcurl logs the fields it puts on the stream. The harness stops the run unless they are the
@@ -165,6 +184,12 @@ Apache's connection to PHP-FPM, with `servers/apache-fpm/flushpackets.conf`.
   each distinct result.
 - A case can have the container PHP runs in restarted on every target before a request. The harness then sends
   that request until it reaches PHP. The `leftover-uploads` case does this.
+- A case can name the address a request is sent to. `lib/http/client.php` then runs inside the container PHP
+  runs in, connects to that address there and writes the request. It reports the address and port of its own
+  socket, and puts them in the request where the request holds `{name}`. An address can name the container's
+  own link-local IPv6 address as `{link-local}` and its IPv6 address of global scope as `{global}`. Where the
+  client cannot connect, the results give the reason. The `client-address` case does this, to reach a server
+  over IPv6 and over a Unix socket.
 - A case can have a response read as it arrives, where the response is a body the probe writes and not the
   probe's report. The harness keeps such a body only when it is 4,096 bytes or less. It records how the
   response framed the body, and the body's length and SHA-1, and it reads the probe's report from the file the
@@ -212,6 +237,7 @@ was carried over or added. It records agreement only. No case has tested why a p
 | Case | nginx with PHP-FPM, Apache with PHP-FPM | Apache with mod_php, Apache with PHP-FPM |
 | --- | --- | --- |
 | [array-names](http/array-names/README.md) | agree on all 25 requests | agree on all 25 requests |
+| [client-address](http/client-address/README.md) | agree on all 6 requests | agree on all 6 requests |
 | [cookies](http/cookies/README.md) | differ on 1 of 15: `two-headers` | agree on all 15 requests |
 | [form-body-methods](http/form-body-methods/README.md) | agree on all 9 requests | agree on all 9 requests |
 | [input-limits](http/input-limits/README.md) | differ on 13 of 26: `query-8192`, `query-16384`, `query-32768`, `query-65536`, `query-131072`, `query-262144`, `query-524288`, `query-1048576`, `query-2097152`, `body-form-2mib`, `body-multipart-2mib`, `body-form-9mib`, `body-multipart-9mib` | agree on all 26 requests |
@@ -241,6 +267,10 @@ that runs `/<case>/probe.php` for a request to that path, as the two worker serv
 
 A target that changes a setting of a server already listed carries a third label, `research.http.cases`. It
 holds the names of the cases the target runs in, separated by spaces. Every other case leaves the target out.
+
+A target that does not listen on port 80 carries `research.http.address`, the address it listens on inside its
+container. The harness then sends that target every request that names no address from inside the container,
+to that address. The two `roadrunner-unix` targets carry it.
 
 The FrankenPHP worker and the RoadRunner worker each load `lib/http/probe.php` once. After a change to that
 file, restart the services with `docker compose restart`.
