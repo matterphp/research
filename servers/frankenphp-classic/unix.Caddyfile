@@ -1,0 +1,14 @@
+# Caddyfile, and the same site again on a Unix socket.
+(site) {
+	root /app/http
+	php_server
+}
+
+:80 {
+	import site
+}
+
+http:// {
+	bind unix//run/research/http.sock
+	import site
+}

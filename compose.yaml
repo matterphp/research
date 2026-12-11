@@ -4,17 +4,19 @@
 #   research.http.server   a description of the server, which marks the service as an HTTP target
 #   research.http.version  a command that prints the server's version, run inside the container
 #
-# A target that changes one setting of a server also carries research.http.cases, which names the
-# cases it runs in. Every other case leaves it out.
+# A target that differs from a server's default target also carries research.http.cases, which
+# names the cases it runs in. Every other case leaves it out.
 #
-# Every target listens for cleartext HTTP on container port 80. Docker assigns the host port, and
-# the harness reads it from the running container. Each server's document root is the http
+# Every target but two listens for cleartext HTTP on container port 80. Docker assigns the host
+# port, and the harness reads it from the running container. The two are roadrunner-unix-*, which
+# listen on a Unix socket alone and name it in research.http.address. Each server's document root is the http
 # directory, so a case's probe is reachable at /<case>/probe.php on every server. The repository
 # is mounted read-only in every container but those of Apache with mod_php. They mount the http
 # and lib directories alone, since their image fixes the document root.
 #
 # A PHP-FPM container shares the network namespace of its web server, so the web server reaches
-# it at 127.0.0.1:9000 whatever the PHP version.
+# it at 127.0.0.1:9000 whatever the PHP version. The unix-fpm targets reach it on a Unix socket in
+# /run/research instead.
 
 services:
   php-builtin-8.5: &php-builtin
@@ -429,6 +431,191 @@ services:
     network_mode: "service:apache-fpm-flushpackets-8.6"
     volumes: [".:/app:ro"]
 
+  # The targets below are for the client-address case. Each is on the ipv6 network, so its
+  # container has a unique local and a link-local IPv6 address as well as an IPv4 address. Each
+  # also listens on IPv6, and on a Unix socket at /run/research/http.sock, where its server can and
+  # does not already. The PHP-FPM container of a target that uses /run/research shares it with its
+  # web server.
+  php-builtin-ipv6-8.5: &php-builtin-ipv6
+    <<: *php-builtin
+    command: ["php", "-S", "[::]:80", "-t", "/app/http"]
+    networks: [ipv6]
+    labels:
+      research.http.server: "PHP built-in server on `[::]:80`, on a network with IPv6"
+      research.http.version: "php -r 'echo \"PHP \", PHP_VERSION;'"
+      research.http.cases: "client-address"
+  php-builtin-ipv6-8.6:
+    <<: *php-builtin-ipv6
+    image: php:8.6.0-cli-trixie
+
+  nginx-fpm-listeners-8.5: &nginx-fpm-listeners
+    <<: *nginx-fpm
+    networks: [ipv6]
+    volumes:
+      - .:/app:ro
+      - ./servers/nginx-fpm/listeners.conf:/etc/nginx/conf.d/default.conf:ro
+      - nginx-fpm-listeners-8.5:/run/research
+    labels:
+      research.http.server: "nginx with PHP-FPM, `listen [::]:80` and `listen unix:`, on a network with IPv6"
+      research.http.version: "nginx -v"
+      research.http.cases: "client-address"
+  nginx-fpm-listeners-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:nginx-fpm-listeners-8.5"
+    volumes: [".:/app:ro", "nginx-fpm-listeners-8.5:/run/research"]
+  nginx-fpm-listeners-8.6:
+    <<: *nginx-fpm-listeners
+    volumes:
+      - .:/app:ro
+      - ./servers/nginx-fpm/listeners.conf:/etc/nginx/conf.d/default.conf:ro
+      - nginx-fpm-listeners-8.6:/run/research
+  nginx-fpm-listeners-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:nginx-fpm-listeners-8.6"
+    volumes: [".:/app:ro", "nginx-fpm-listeners-8.6:/run/research"]
+
+  # The same, with PHP-FPM listening on a Unix socket, set with servers/php/fpm-unix.conf.
+  nginx-fpm-unix-fpm-8.5: &nginx-fpm-unix-fpm
+    <<: *nginx-fpm
+    networks: [ipv6]
+    volumes:
+      - .:/app:ro
+      - ./servers/nginx-fpm/unix-fpm.conf:/etc/nginx/conf.d/default.conf:ro
+      - nginx-fpm-unix-fpm-8.5:/run/research
+    labels:
+      research.http.server: "nginx with PHP-FPM, `listen [::]:80` and `listen unix:`, PHP-FPM on a Unix socket, on a network with IPv6"
+      research.http.version: "nginx -v"
+      research.http.cases: "client-address"
+  nginx-fpm-unix-fpm-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:nginx-fpm-unix-fpm-8.5"
+    volumes: [".:/app:ro", "nginx-fpm-unix-fpm-8.5:/run/research", "./servers/php/fpm-unix.conf:/usr/local/etc/php-fpm.d/zzz-unix.conf:ro"]
+  nginx-fpm-unix-fpm-8.6:
+    <<: *nginx-fpm-unix-fpm
+    volumes:
+      - .:/app:ro
+      - ./servers/nginx-fpm/unix-fpm.conf:/etc/nginx/conf.d/default.conf:ro
+      - nginx-fpm-unix-fpm-8.6:/run/research
+  nginx-fpm-unix-fpm-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:nginx-fpm-unix-fpm-8.6"
+    volumes: [".:/app:ro", "nginx-fpm-unix-fpm-8.6:/run/research", "./servers/php/fpm-unix.conf:/usr/local/etc/php-fpm.d/zzz-unix.conf:ro"]
+
+  apache-mod-php-ipv6-8.5: &apache-mod-php-ipv6
+    <<: *apache-mod-php
+    networks: [ipv6]
+    labels:
+      research.http.server: "Apache with mod_php, on a network with IPv6"
+      research.http.version: "apache2 -v"
+      research.http.cases: "client-address"
+  apache-mod-php-ipv6-8.6:
+    <<: *apache-mod-php-ipv6
+    image: php:8.6.0-apache-trixie
+
+  apache-fpm-ipv6-8.5: &apache-fpm-ipv6
+    <<: *apache-fpm
+    networks: [ipv6]
+    labels:
+      research.http.server: "Apache with PHP-FPM, on a network with IPv6"
+      research.http.version: "httpd -v"
+      research.http.cases: "client-address"
+  apache-fpm-ipv6-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:apache-fpm-ipv6-8.5"
+    volumes: [".:/app:ro"]
+  apache-fpm-ipv6-8.6: *apache-fpm-ipv6
+  apache-fpm-ipv6-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:apache-fpm-ipv6-8.6"
+    volumes: [".:/app:ro"]
+
+  # The same, with PHP-FPM listening on a Unix socket, set with servers/php/fpm-unix.conf and
+  # servers/apache-fpm/unix-fpm.conf.
+  apache-fpm-unix-fpm-8.5: &apache-fpm-unix-fpm
+    <<: *apache-fpm
+    command:
+      - httpd-foreground
+      - -c
+      - Include /app/servers/apache-fpm/research.conf
+      - -c
+      - Include /app/servers/apache-fpm/unix-fpm.conf
+    networks: [ipv6]
+    volumes: [".:/app:ro", "apache-fpm-unix-fpm-8.5:/run/research"]
+    labels:
+      research.http.server: "Apache with PHP-FPM, PHP-FPM on a Unix socket, on a network with IPv6"
+      research.http.version: "httpd -v"
+      research.http.cases: "client-address"
+  apache-fpm-unix-fpm-8.5-php:
+    image: php:8.5.13-fpm-trixie
+    network_mode: "service:apache-fpm-unix-fpm-8.5"
+    volumes: [".:/app:ro", "apache-fpm-unix-fpm-8.5:/run/research", "./servers/php/fpm-unix.conf:/usr/local/etc/php-fpm.d/zzz-unix.conf:ro"]
+  apache-fpm-unix-fpm-8.6:
+    <<: *apache-fpm-unix-fpm
+    volumes: [".:/app:ro", "apache-fpm-unix-fpm-8.6:/run/research"]
+  apache-fpm-unix-fpm-8.6-php:
+    image: php:8.6.0-fpm-trixie
+    network_mode: "service:apache-fpm-unix-fpm-8.6"
+    volumes: [".:/app:ro", "apache-fpm-unix-fpm-8.6:/run/research", "./servers/php/fpm-unix.conf:/usr/local/etc/php-fpm.d/zzz-unix.conf:ro"]
+
+  frankenphp-classic-unix-8.5: &frankenphp-classic-unix
+    <<: *frankenphp-classic
+    command: ["frankenphp", "run", "--config", "/app/servers/frankenphp-classic/unix.Caddyfile", "--adapter", "caddyfile"]
+    networks: [ipv6]
+    tmpfs: ["/run/research"]
+    labels:
+      research.http.server: "FrankenPHP, classic mode, also bound to a Unix socket, on a network with IPv6"
+      research.http.version: "frankenphp version"
+      research.http.cases: "client-address"
+  frankenphp-classic-unix-8.6:
+    <<: *frankenphp-classic-unix
+    image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
+
+  frankenphp-worker-unix-8.5: &frankenphp-worker-unix
+    <<: *frankenphp-worker
+    command: ["frankenphp", "run", "--config", "/app/servers/frankenphp-worker/unix.Caddyfile", "--adapter", "caddyfile"]
+    networks: [ipv6]
+    tmpfs: ["/run/research"]
+    labels:
+      research.http.server: "FrankenPHP, worker mode, also bound to a Unix socket, on a network with IPv6"
+      research.http.version: "frankenphp version"
+      research.http.cases: "client-address"
+  frankenphp-worker-unix-8.6:
+    <<: *frankenphp-worker-unix
+    image: dunglas/frankenphp:1.14.1-php8.6.0-trixie
+
+  roadrunner-ipv6-8.5: &roadrunner-ipv6
+    <<: *roadrunner
+    command: ["rr", "serve", "-c", "/app/servers/roadrunner/rr.yaml", "-o", "http.address=[::]:80"]
+    networks: [ipv6]
+    labels:
+      research.http.server: "RoadRunner, `http.address` `[::]:80`, on a network with IPv6"
+      research.http.version: "rr --version"
+      research.http.cases: "client-address"
+  roadrunner-ipv6-8.6:
+    <<: *roadrunner-ipv6
+    build:
+      context: servers/roadrunner
+      args:
+        PHP_IMAGE: php:8.6.0-cli-trixie
+  # RoadRunner listens on one address. This target listens on the Unix socket alone, so the harness
+  # sends it every request that names no address through that socket, the baseline included.
+  roadrunner-unix-8.5: &roadrunner-unix
+    <<: *roadrunner
+    command: ["rr", "serve", "-c", "/app/servers/roadrunner/rr.yaml", "-o", "http.address=unix:///run/research/http.sock"]
+    networks: [ipv6]
+    tmpfs: ["/run/research"]
+    labels:
+      research.http.server: "RoadRunner, `http.address` a Unix socket, on a network with IPv6"
+      research.http.version: "rr --version"
+      research.http.cases: "client-address"
+      research.http.address: "unix:///run/research/http.sock"
+  roadrunner-unix-8.6:
+    <<: *roadrunner-unix
+    build:
+      context: servers/roadrunner
+      args:
+        PHP_IMAGE: php:8.6.0-cli-trixie
+
   # The benchmarks under benchmarks/ run in these, one process at a time, with
   # `docker compose run`. They are not targets, and `docker compose up` does not start them.
   bench-8.5: &bench
@@ -438,3 +625,18 @@ services:
   bench-8.6:
     <<: *bench
     image: php:8.6.0-cli-trixie
+
+networks:
+  ipv6:
+    enable_ipv6: true
+
+# One for each target whose PHP-FPM container shares /run/research with its web server. Each is
+# held in memory, so a socket does not outlive the two containers.
+volumes:
+  nginx-fpm-listeners-8.5: &sockets
+    driver_opts: {type: tmpfs, device: tmpfs}
+  nginx-fpm-listeners-8.6: *sockets
+  nginx-fpm-unix-fpm-8.5: *sockets
+  nginx-fpm-unix-fpm-8.6: *sockets
+  apache-fpm-unix-fpm-8.5: *sockets
+  apache-fpm-unix-fpm-8.6: *sockets
