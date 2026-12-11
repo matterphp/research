@@ -32,12 +32,15 @@ const BASELINE = [
  * target, for a request whose result is not the same every time. `restart` restarts the container
  * PHP runs in on every target before the request is sent.
  *
+ * `to` names an address inside the container PHP runs in. The request is then sent from inside
+ * that container to that address, by `inside()`, and not through the port the target publishes.
+ *
  * `stream` is for a request whose response is a body the probe writes and not the probe's report.
  * The body is read as it arrives and is not kept, and the report is read from the file the probe
  * leaves. `stream` is `digest` or `arrivals`, and `arrivals` also records when the body's bytes
  * arrived. `pause` waits that many seconds between writing such a request and the first read.
  *
- * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int, restart?: bool, stream?: 'digest'|'arrivals', pause?: int, elide?: array<string, string>}> $requests
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int, restart?: bool, stream?: 'digest'|'arrivals', pause?: int, to?: string, elide?: array<string, string>}> $requests
  */
 function run(string $caseDir, array $requests): void
 {
@@ -66,10 +69,13 @@ function run(string $caseDir, array $requests): void
             }
 
             foreach ($targets as $service => $target) {
+                // A target that does not listen on port 80 names the address it listens on.
+                $to     = $request['to'] ?? $target['address'] ?? null;
+                $send   = static fn (): array => $to === null ? send($service, $target['port'], $raw) : inside($target['php'], $to, $raw);
                 $result = match (true) {
-                    $name === 'baseline' || $restart => reached($service, $target, $raw),
+                    $name === 'baseline' || $restart => reached($service, $target, $send),
                     isset($request['stream'])        => stream($service, $target, $raw, $request['stream'] === 'arrivals', $request['pause'] ?? 0),
-                    default                          => send($service, $target['port'], $raw),
+                    default                          => $send(),
                 };
 
                 // The probe also leaves its report in a file. The file shows whether PHP ran when the
@@ -82,7 +88,7 @@ function run(string $caseDir, array $requests): void
                 $sends          = [$result];
 
                 while (count($sends) < ($request['times'] ?? 1)) {
-                    $sends[]        = $again = send($service, $target['port'], $raw);
+                    $sends[]        = $again = $send();
                     $seen[$service] = $again['report']['id'] ?? $seen[$service];
                 }
 
@@ -111,6 +117,7 @@ function run(string $caseDir, array $requests): void
     foreach ($requests as $name => $request) {
         $record['requests'][$name] = [
             'request'   => shorten(raw($request)),
+            ...(isset($request['to']) ? ['to' => $request['to']] : []),
             'responses' => array_map(static fn (array $result): array => recorded($result, $request), $results[$name]),
         ];
     }
@@ -123,9 +130,10 @@ function run(string $caseDir, array $requests): void
 
 /**
  * The running HTTP targets for a case, read from Docker. A target is a Compose service that
- * carries the `research.http.server` label.
+ * carries the `research.http.server` label. `address` is its `research.http.address` label, which
+ * a target carries when it does not listen on port 80.
  *
- * @return array<string, array{description: string, image: string, version: string, port: int, php: string}>
+ * @return array<string, array{description: string, image: string, version: string, port: int, php: string, address?: string}>
  */
 function targets(string $case): array
 {
@@ -178,6 +186,7 @@ function targets(string $case): array
             'version'     => docker('exec', $container['Id'], 'sh', '-c', $labels['research.http.version'] . ' 2>&1')[0] ?? '',
             'port'        => (int) $port,
             'php'         => $php[$container['Id']] ?? $container['Id'],
+            ...array_filter(['address' => $labels['research.http.address'] ?? null]),
         ];
     }
 
@@ -257,16 +266,17 @@ function shorten(mixed $value): mixed
  * Send a request until it reaches PHP, then check that the report the probe leaves in a file can
  * be read. The baseline request is sent this way, and so is the first request after a restart.
  *
- * @param array{port: int, php: string} $target
+ * @param array{php: string}                                                                                                                              $target
+ * @param callable(): array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string} $send
  *
  * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}
  */
-function reached(string $service, array $target, string $raw): array
+function reached(string $service, array $target, callable $send): array
 {
     $deadline = microtime(true) + 15;
 
     // A target where the well-formed request does not reach PHP is not up, or not up yet.
-    while (($result = send($service, $target['port'], $raw))['report'] === null) {
+    while (($result = $send())['report'] === null) {
         if (microtime(true) > $deadline) {
             throw new RuntimeException("The request did not reach PHP on {$service}.");
         }
@@ -354,6 +364,24 @@ function send(string $service, int $port, string $raw, int $tries = 4): array
     }
 
     return answer($response, $ended);
+}
+
+/**
+ * Send a request from inside the container PHP runs in, to an address there, by running
+ * client.php in that container. `client` holds the address, with the container's own address
+ * filled in where the address names one, the name of the client's socket, and whether the client
+ * connected. Where it did not, `ended` holds the reason.
+ *
+ * @return array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string, client: array{to: string, name: ?string, connected: bool}}
+ */
+function inside(string $container, string $to, string $raw): array
+{
+    // ponytail: the request travels as an argument of a command, so it has to be a small one.
+    $code = substr((string) file_get_contents(__DIR__ . '/client.php'), strlen('<?php'));
+    $said = json_decode(implode("\n", docker('exec', $container, 'php', '-r', $code, '--', $to, base64_encode($raw), (string) TIMEOUT)), true, flags: JSON_THROW_ON_ERROR);
+
+    return answer((string) base64_decode($said['response'] ?? ''), $said['error'] ?? $said['ended'])
+        + ['client' => ['to' => $said['to'], 'name' => $said['name'] ?? null, 'connected' => ! isset($said['error'])]];
 }
 
 /**
@@ -862,8 +890,8 @@ function method(array $requests): string
 
 /**
  * @param array<string, array{description: string, image: string, version: string, port: int, php: string}>                                                            $targets
- * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int, elide?: array<string, string>}>     $requests
- * @param array<string, array<string, array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string, variants?: list<array{times: int, result: array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string}}>}>> $results
+ * @param array<string, array{about: string, lines: list<string>, body?: string, show?: list<string>, server?: list<string>, globals?: list<string>, payload?: list<string>, times?: int, to?: string, elide?: array<string, string>}>     $requests
+ * @param array<string, array<string, array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string, client?: array{to: string, name: ?string, connected: bool}, variants?: list<array{times: int, result: array{ended: string, status: ?string, head: string, body: string, rest: string, report: ?array<string, mixed>, from: ?string, client?: array{to: string, name: ?string, connected: bool}}}>}>> $results
  */
 function results(string $case, string $date, array $targets, array $requests, array $results): string
 {
@@ -910,6 +938,7 @@ function results(string $case, string $date, array $targets, array $requests, ar
                 preg_match('~^HTTP/\S+ (\d{3})~', (string) $result['status'], $match) === 1 => $match[1],
                 $result['status'] !== null || $result['body'] !== ''                        => 'not HTTP',
                 $result['ended'] === 'timeout'                                              => 'timeout',
+                ! ($result['client']['connected'] ?? true)                                  => 'no connection',
                 default                                                                     => 'closed',
             };
 
@@ -927,14 +956,27 @@ function results(string $case, string $date, array $targets, array $requests, ar
         $rows = [];
 
         $times = $request['times'] ?? 1;
+        // Where a target got the request from inside its container, the table has two more
+        // columns: the address the request was sent to, and the name of the client's socket.
+        $inside = array_column($results[$name], 'client') !== [];
 
         foreach ($targets as $service => $target) {
             foreach ($results[$name][$service]['variants'] ?? [['times' => 1, 'result' => $results[$name][$service]]] as $variant) {
-                $rows[] = ["`{$service}`", ...($times > 1 ? ["{$variant['times']} of {$times}"] : []), ...cells($variant['result'], $request)];
+                $client = $variant['result']['client'] ?? null;
+                $rows[] = [
+                    "`{$service}`",
+                    ...($times > 1 ? ["{$variant['times']} of {$times}"] : []),
+                    ...($inside ? [$client === null ? 'the published port' : code($client['to']), match (true) {
+                        ! ($client['connected'] ?? false) => '',
+                        $client['name'] === null          => 'no name',
+                        default                           => code($client['name']),
+                    }] : []),
+                    ...cells($variant['result'], $request),
+                ];
             }
         }
 
-        $out[] = "### Results for `{$name}`\n\n" . table(['Service', ...($times > 1 ? ['Sends'] : []), 'Response', 'PHP ran', 'What PHP was handed'], $rows);
+        $out[] = "### Results for `{$name}`\n\n" . table(['Service', ...($times > 1 ? ['Sends'] : []), ...($inside ? ['Sent to', 'Client socket'] : []), 'Response', 'PHP ran', 'What PHP was handed'], $rows);
     }
 
     $rows = [];
